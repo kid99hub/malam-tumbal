@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Malam Tumbal</title>
-<!-- malam-tumbal-v3-anti-cache-viewport-pendek -->
+<!-- malam-tumbal-v4-fondasi-puzzle-makhluk-sound -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -166,19 +166,19 @@ function jarak(a,b){if(a===b)return 0;return (JARAK[a]&&JARAK[a][b])||(JARAK[b]&
 const TITIK={
  pagar:{nama:'Pagar besi depan',lok:'teras',cocok:'janur',jaga:'darman',img:'assets/serang-pagar.jpg',
    temuan:'Engsel pagar sudah lepas satu. Sekali dorong, siapa pun — apa pun — bisa masuk dari jalan.',
-   serang:'Sesuatu yang tinggi dan berbulu berhenti di gerbang. Matanya merah, menatap lurus ke teras.'},
+   serang:'Di gerbang berdiri perempuan bergaun putih kumal, rambut hitam menutup wajahnya. Bau melati menusuk. Dia tidak bergerak — hanya menatap.'},
  jendela:{nama:'Jendela dapur',lok:'dapur',cocok:'cermin',jaga:null,img:'assets/serang-jendela.jpg',
    temuan:'Kait jendela dapur patah. Kaca berembun dari luar — seperti ada yang bernapas menempel di sana.',
-   serang:'Wajah besar menempel di kaca jendela dapur. Napasnya mengaburkan kaca.'},
+   serang:'Wajah pucat menempel di kaca jendela dapur, separuh tertutup rambut basah. Matanya cekung, menatap masuk.'},
  pintu:{nama:'Pintu belakang lapuk',lok:'belakang',cocok:'minyak',jaga:null,img:'assets/serang-pintu.jpg',
    temuan:'Pintu belakang lapuk dimakan rayap. Bahu sekali hantam saja cukup untuk merobohkannya.',
-   serang:'Dari gang belakang terdengar kayu berderak. Sesuatu mendorong pintu belakang, pelan, pasti.'},
+   serang:'Dari gang belakang terdengar cekikikan pelan — terlalu pelan, artinya terlalu dekat. Pintu belakang berderak didorong dari luar.'},
  sumur:{nama:'Sumur tua',lok:'belakang',cocok:'garam',jaga:'lastri',img:'assets/serang-sumur.jpg',
    temuan:'Bibir sumur retak, air di bawah hitam pekat. Ada jejak kaki basah mengelilinginya — mengarah keluar, bukan masuk.',
-   serang:'Dari dalam sumur terdengar air bergerak. Lalu cekikikan perempuan, naik mendekat.'},
+   serang:'Dari dalam sumur terdengar air bergerak. Rambut hitam panjang muncul dari bibir sumur, lalu wajah pucatnya naik perlahan.'},
  genteng:{nama:'Genteng bocor',lok:'kamar',cocok:'kentongan',jaga:null,img:'assets/serang-genteng.jpg',
    temuan:'Satu genteng di atas kamar bergeser; celahnya cukup untuk tangan panjang masuk. Bekas cakaran di balok kayu.',
-   serang:'Genteng di atas kamar bergeser satu-satu. Sesuatu merangkak di atas plafon.'}
+   serang:'Genteng di atas kamar bergeser satu-satu. Rambut menjuntai dari celah plafon, lalu dia merangkak turun terbalik.'}
 };
 const BAHAN={
  garam:{nama:'Garam kasar',jml:2,lok:'dapur',ambil:'Sekarung kecil garam kasar di dekat kompor. Cukup untuk dua kali tabur.'},
@@ -195,8 +195,8 @@ const SEKUTU={
    gabung:'Mak Lastri mengoles minyak urut ke pergelangan tangannya, lalu berdiri. “Mak jaga sumur. Yang dari air, biar Mak yang hadapi.”'},
  darman:{nama:'Pak Darman',peran:'hansip',lok:'pos',img:'assets/pak-darman.jpg',titik:'pagar',
    sapa:'Pak Darman berdiri di pos ronda, senter menyala, kentongan di bahu. “Sudah tiga malam kampung ini sepi, Mas. Saya tidak berani patroli sendirian lagi.”',
-   syarat:'“Buktikan dulu kamu berani: pukul kentongan pos ini tiga kali, biar yang di luar sana tahu kampung ini belum kosong. Baru saya ikut.”',
-   gabung:'Bunyi kentongan menggema ke jalan basah. Pak Darman mengangguk mantap. “Saya jaga pagar depan. Tidak ada yang lewat tanpa saya tahu.”'}
+   syarat:'“Kentongan pos itu ada di bawah bangku. Tapi jangan asal pukul — pola panggilan kampung ini ada aturannya. Dengarkan radio, atau baca catatan juru kunci lama. Salah pola, yang datang bukan bantuan.”',
+   gabung:'Pola ketukan terakhir menggema ke jalan basah — pelan, pelan, keras, pelan. Pak Darman mengangguk mantap. “Saya jaga pagar depan. Tidak ada yang lewat tanpa saya tahu.”'}
 };
 /* titik ketuk halus di scene: [x%,y%] per aksi periksa */
 const SPOT={teras:[[78,42],[24,38]],tamu:[[58,32],[93,44]],dapur:[[14,42],[52,50]],kamar:[[72,44],[50,12]],
@@ -206,17 +206,24 @@ const SPOT={teras:[[78,42],[24,38]],tamu:[[58,32],[93,44]],dapur:[[14,42],[52,50
 const TOTAL=360;
 let S;
 function stateBaru(){return{phase:'intro',lok:'teras',sisa:TOTAL,inv:{},diambil:{},ditemukan:{},pasang:{},
- sekutu:{},simpan:0,catatan:false,periksa:{},ending:null,breach:0,seranganIdx:0,hasil:[]}}
+ sekutu:{},simpan:0,catatan:false,periksa:{},ending:null,breach:0,seranganIdx:0,hasil:[],puzzle:{sesaji:[],sesajiBeres:false,jam:false,kentongan:[],kunci:false},ketemu:{}}}
 S=stateBaru();
 const $=id=>document.getElementById(id);
 const jamStr=()=>{const m=(22*60+(TOTAL-S.sisa))%1440;return String(Math.floor(m/60)).padStart(2,'0')+'.'+String(m%60).padStart(2,'0')};
 const diskon=()=>Object.keys(S.sekutu).length*5;
-const biayaPasang=()=>Math.max(5,15-diskon());
+const biayaPasang=()=>Math.max(5,10-diskon());
 
 /* ============ AUDIO ============ */
-const bunyi={};let audioMulai=false;
+const bunyi={};let audioMulai=false,bedKini=null,bedLok=null;
 function sfx(nama,vol){try{if(!bunyi[nama]){bunyi[nama]=new Audio('assets/sfx/'+nama+'.mp3')}const a=bunyi[nama];a.volume=vol||.8;a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
-function mulaiAudio(){if(audioMulai)return;audioMulai=true;try{const h=new Audio('assets/sfx/hujan-seng.mp3');h.loop=true;h.volume=.16;h.play().catch(()=>{})}catch(e){}}
+function gantiBed(lok){if(!audioMulai||bedLok===lok)return;bedLok=lok;
+ try{const baru=new Audio('assets/sfx/bed-'+lok+'.mp3');baru.loop=true;baru.volume=0;baru.play().catch(()=>{});
+ const lama=bedKini;bedKini=baru;let langkah=0;
+ const iv=setInterval(()=>{langkah++;baru.volume=Math.min(.5,langkah*.05);
+  if(lama)lama.volume=Math.max(0,.5-langkah*.05);
+  if(langkah>=10){clearInterval(iv);if(lama)lama.pause()}},120);
+ }catch(e){}}
+function mulaiAudio(){if(audioMulai)return;audioMulai=true;gantiBed(S.lok)}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',mulaiAudio,{once:false});
 
@@ -305,27 +312,63 @@ function habiskan(menit){
  if(S.sisa<=0&&S.phase==='main'){setTimeout(()=>mulaiSerangan('Waktu habis. Di luar, sesuatu berhenti menyembunyikan langkahnya.'),900)}
 }
 function tampilLokasi(narasiTambahan){
- S.phase='main';
+ S.phase='main';gantiBed(S.lok);
  const L=LOKASI[S.lok];
  const adaSekutu=Object.entries(SEKUTU).find(([k,v])=>v.lok===S.lok&&!S.sekutu[k]);
  setScene(adaSekutu?SEKUTU[adaSekutu[0]].img:L.img);
  $('scene').classList.remove('fajar');
  render((narasiTambahan?narasiTambahan+'\n\n':'')+L.desc+(adaSekutu?'\n\n'+SEKUTU[adaSekutu[0]].sapa:''));
  resetAksi();
- /* --- periksa --- */
+ /* --- periksa: titik lemah + detail tersembunyi + puzzle --- */
  const periksa=[];
  for(const[t,v]of Object.entries(TITIK))if(v.lok===S.lok&&!S.ditemukan[t])
    periksa.push({label:'Periksa: '+({pagar:'gerbang & pagar',jendela:'jendela',pintu:'pintu belakang',sumur:'sumur tua',genteng:'langit-langit kamar'})[t],fn:()=>periksaTitik(t)});
- if(S.lok==='tamu'&&!S.catatan)periksa.push({label:'Baca catatan di meja',fn:bacaCatatan});
- if(S.lok==='tamu')periksa.push({label:'Lihat kalender di dinding',fn:()=>aksiFlavor('Kalender “Teh Melati Rumah 2027”. Spot iklan warung — kalau kampung ini selamat sampai fajar, kalender ini masih akan tergantung tahun depan.',5)});
- if(S.lok==='dapur'||S.lok==='belakang')periksa.push({label:'Lihat tumpukan kardus',fn:()=>aksiFlavor('Kardus “Kopi Senja — kopi bubuk robusta”. Stok warung yang tidak sempat dijual. Pemiliknya hilang malam kedua.',5)});
+ if(S.lok==='tamu'){
+  if(!S.catatan)periksa.push({label:'Baca catatan di meja',fn:bacaCatatan});
+  periksa.push({label:'Periksa foto keluarga lama',fn:()=>aksiFlavor('Foto keluarga juru kunci lama. Di dinding belakang mereka, jam menunjuk <b>02.17</b> — dan semua orang di foto menoleh ke arah yang sama, ke luar bingkai. Di bawah foto tertulis pensil: “malam dia pertama datang, jarum berhenti.”',10)});
+  periksa.push({label:'Lihat kalender di dinding',fn:()=>aksiFlavor('Kalender “Teh Melati Rumah 2027”. Spot iklan warung — kalau kampung ini selamat sampai fajar, kalender ini masih akan tergantung tahun depan.',5)});
+ }
+ if(S.lok==='dapur'){
+  if(!S.puzzle.sesajiBeres)periksa.push({label:'Periksa nampan di atas tungku',fn:sesajiMulai});
+  periksa.push({label:'Periksa rak bumbu',fn:()=>aksiFlavor('Botol-botol kosong, cabai kering, terasi. Garam tidak ada di sini — juru kunci lama tidak menyimpannya di tempat yang mudah ditebak.',10)});
+  periksa.push({label:'Lihat tumpukan kardus',fn:()=>aksiFlavor('Kardus “Kopi Senja — kopi bubuk robusta”. Stok warung yang tidak sempat dijual. Pemiliknya hilang malam kedua.',5)});
+ }
+ if(S.lok==='kamar'){
+  if(!S.diambil.jamu)periksa.push({label:'Periksa laci meja rias',fn:laciMejaRias});
+  if(!S.diambil.cermin)periksa.push({label:'Periksa lemari jati',fn:lemariJati});
+ }
+ if(S.lok==='belakang'){
+  if(!S.diambil.minyak)periksa.push({label:'Periksa tumpukan kardus',fn:kardusBelakang});
+  periksa.push({label:'Periksa sepeda tua',fn:()=>aksiFlavor('Ban kempes, rantai berkarat. Bel sepeda berbunyi sekali saat kamu menyentuhnya — lalu dari arah sumur, sesuatu menjawab dengan tetesan air.',10)});
+ }
+ if(S.lok==='pos'){
+  if(!S.ketemu.kentongan)periksa.push({label:'Periksa bangku pos ronda',fn:bangkuPos});
+  periksa.push({label:'Dengar radio tua pos',fn:()=>aksiFlavor('Radio kresek-kresek, lalu suara hansip kampung sebelah: “…kalau mau manggil bantuan, kentongan jangan asal pukul. <b>Pelan, pelan, keras, pelan.</b> Yang lain itu tanda bahaya, bukan panggilan…” Lalu static.',10)});
+ }
+ if(S.lok==='mushola'){
+  if(!S.puzzle.jam)periksa.push({label:'Periksa jam dinding mushola',fn:jamMushola});
+  else if(!S.diambil.janur)periksa.push({label:'Ambil janur dari kompartemen jam',fn:()=>ambilTersembunyi('janur','Di kompartemen belakang jam dinding, janur kuning terlipat rapi, masih segar — disimpan juru kunci lama di tempat yang hanya terbuka untuk yang tahu jamnya.')});
+  periksa.push({label:'Periksa mimbar kayu',fn:()=>aksiFlavor('Di bawah mimbar hanya sajadah cadangan dan bau kapur barus. Tidak ada apa-apa — atau memang bukan di sini tempatnya.',10)});
+ }
  if(S.lok==='teras')periksa.push({label:'Lihat papan nama rumah',fn:()=>aksiFlavor('“Kopi Senja”. Dulu rumah ini warung kopi paling ramai di kampung. Sekarang kamu juru kuncinya — dan satu-satunya yang tersisa.',5)});
- if(periksa.length){grup('👁 Periksa','Jam berhenti selama kamu berpikir, berjalan saat kamu bertindak.');
-  periksa.forEach(a=>tambah(tombol(a.label,10,a.fn)))}
- /* --- ambil bahan --- */
- const ambil=Object.entries(BAHAN).filter(([k,v])=>v.lok===S.lok&&!S.diambil[k]);
- if(ambil.length){grup('✋ Ambil');
-  ambil.forEach(([k,v])=>tambah(tombol('Ambil '+v.nama.toLowerCase(),5,()=>ambilBahan(k))))}
+ if(periksa.length){grup('👁 Periksa','Jam berhenti selama kamu berpikir, berjalan saat kamu bertindak. Barang tidak dipajang — cari.');
+  periksa.forEach(a=>tambah(tombol(a.label,5,a.fn)))}
+ /* --- puzzle sesaji --- */
+ if(S.lok==='dapur'&&S._sesajiAktif&&!S.puzzle.sesajiBeres){
+  grup('🧩 Nampan sesaji','Susun urutannya. Salah urutan = mulai lagi, waktu terbuang.');
+  ['Kopi pahit','Bunga melati','Kemenyan'].forEach(x=>tambah(tombol('Letakkan '+x.toLowerCase(),0,()=>sesajiPilih(x))));
+ }
+ /* --- puzzle jam --- */
+ if(S.lok==='mushola'&&S._jamAktif&&!S.puzzle.jam){
+  grup('🧩 Jam dinding','Putar jarum ke jam yang benar.');
+  ['23.45','00.00','02.17','03.33'].forEach(x=>tambah(tombol('Putar ke '+x,0,()=>jamPilih(x))));
+ }
+ /* --- puzzle kentongan --- */
+ if(S.lok==='pos'&&S.ketemu.kentongan&&!S.sekutu.darman){
+  grup('🤝 Kentongan','Pukul dengan pola panggilan yang benar. Salah pola = mulai lagi.');
+  tambah(tombol('Ketuk pelan',0,()=>kentonganPilih('pelan')));
+  tambah(tombol('Ketuk keras',0,()=>kentonganPilih('keras')));
+ }
  /* --- pasang pertahanan --- */
  const bisaPasang=Object.keys(TITIK).filter(t=>TITIK[t].lok===S.lok&&S.ditemukan[t]&&!S.pasang[t]);
  const bahanPunya=Object.keys(S.inv).filter(k=>S.inv[k]>0&&k!=='jamu');
@@ -336,11 +379,10 @@ function tampilLokasi(narasiTambahan){
  /* --- sekutu --- */
  if(adaSekutu){const[k,v]=adaSekutu;grup('🤝 Sekutu');
   if(k==='lastri'){
-   if(S.inv.jamu>0)tambah(tombol('Serahkan minyak urut & jamu ke Mak Lastri',30,()=>rekrut('lastri')));
-   else tambah(tombol('Tanya Mak Lastri',10,()=>{habiskan(10);tampilLokasi(SEKUTU.lastri.syarat)}));
+   if(S.inv.jamu>0)tambah(tombol('Serahkan minyak urut & jamu ke Mak Lastri',20,()=>rekrut('lastri')));
+   else tambah(tombol('Tanya Mak Lastri',5,()=>{habiskan(5);tampilLokasi(SEKUTU.lastri.syarat)}));
   }else{
-   if(S.inv.kentongan>0||!S.diambil.kentongan)tambah(tombol('Pukul kentongan tiga kali',30,()=>rekrut('darman')));
-   else tambah(tombol('Tanya Pak Darman',10,()=>{habiskan(10);tampilLokasi(SEKUTU.darman.syarat+'\n\nTapi kentongan itu sudah kamu pasang di tempat lain. Pak Darman menatapmu lama, lalu menggeleng.')}));
+   tambah(tombol('Tanya Pak Darman',5,()=>{habiskan(5);tampilLokasi(SEKUTU.darman.syarat)}));
   }}
  /* --- simpan --- */
  if(S.lok==='pos'||S.lok==='mushola'){grup('💾 Simpan','Tempat aman. Maksimal 3 simpanan per malam.');
@@ -366,19 +408,57 @@ function tampilLokasi(narasiTambahan){
 
 /* ============ AKSI ============ */
 function aksiFlavor(teks,biaya){habiskan(biaya);sfx('derit',.4);tampilLokasi(teks)}
-function periksaTitik(t){habiskan(10);S.ditemukan[t]=1;sfx('derit',.6);
+function periksaTitik(t){habiskan(5);S.ditemukan[t]=1;sfx('derit',.6);
  tampilLokasi('<b>Titik lemah:</b> '+TITIK[t].temuan+'\nKamu bisa memasang bahan di sini — kalau bahannya cocok.')}
-function bacaCatatan(){habiskan(10);S.catatan=true;sfx('derit',.4);
- tampilLokasi('Catatan juru kunci lama, tulisan gemetar:\n“Yang dari air diam, taburi garam. Yang mengintip dari kaca, hadapkan cermin. Batas kampung dijaga janur. Kayu lapuk disiram minyak, siap dibakar. Yang merangkak di atas, takut bunyi kentongan. Bahan tidak akan cukup untuk semua — pilih yang kamu relakan.”')}
+function bacaCatatan(){habiskan(5);S.catatan=true;sfx('derit',.4);
+ tampilLokasi('Catatan juru kunci lama, tulisan gemetar:\n“Yang dari air diam, taburi garam. Yang mengintip dari kaca, hadapkan cermin. Batas kampung dijaga janur. Kayu lapuk disiram minyak, siap dibakar. Yang merangkak di atas, takut bunyi kentongan. Bahan tidak akan cukup untuk semua — pilih yang kamu relakan.\n\nBarang-barang kusembunyikan. Garam di bawah nampan sesaji — susun dulu sesajinya: yang pahit dulu, yang wangi menyusul, yang berasap terakhir. Janur di belakang jam mushola; jamnya hanya terbuka pada jam dia pertama datang. Kentongan di bawah bangku pos, polanya jangan salah.”')}
 function ambilBahan(k){habiskan(5);S.diambil[k]=1;S.inv[k]=(S.inv[k]||0)+BAHAN[k].jml;sfx('langkah',.4);
  tampilLokasi(BAHAN[k].ambil)}
+function ambilTersembunyi(k,teks){habiskan(5);S.diambil[k]=1;S.inv[k]=(S.inv[k]||0)+BAHAN[k].jml;sfx('langkah',.4);tampilLokasi(teks)}
+function sesajiMulai(){habiskan(5);S._sesajiAktif=1;sfx('derit',.5);
+ tampilLokasi('Di atas tungku ada nampan sesaji kosong dan tiga benda di sampingnya: secangkir kopi pahit, bunga melati, dan kemenyan. Di bawah nampan terasa ada sesuatu yang berat — tapi nampannya tidak bisa diangkat sebelum sesajinya tersusun benar. Urutannya? Catatan juru kunci lama mungkin tahu.')}
+function sesajiPilih(x){habiskan(0);S.puzzle.sesaji.push(x);sfx('ketukan',.5);
+ const benar=['Kopi pahit','Bunga melati','Kemenyan'];
+ if(benar[S.puzzle.sesaji.length-1]!==x){S.puzzle.sesaji=[];habiskan(10);
+  tampilLokasi('Bau melati menyengat tiba-tiba, lilin tungku padam. Urutanmu salah — sesaji harus disusun ulang dari awal. <b>10 menit terbuang.</b>');return}
+ if(S.puzzle.sesaji.length<3){tampilLokasi(x+' terletakkan. Nampan terasa lebih ringan. Lanjut.');return}
+ S.puzzle.sesajiBeres=true;S._sesajiAktif=0;S.puzzle.kunci=true;S.diambil.garam=1;S.inv.garam=(S.inv.garam||0)+2;
+ tampilLokasi('Kemenyan terakhir berasap, dan nampan terangkat sendiri sejengkal. Di bawahnya: <b>garam kasar dua takar</b> — dan <b>kunci kecil kuningan</b>. Kunci laci, sepertinya.')}
+function laciMejaRias(){habiskan(5);
+ if(!S.puzzle.kunci){sfx('derit',.5);tampilLokasi('Laci meja rias terkunci. Dari celahnya tercium bau minyak urut dan jamu. Kuncinya entah di mana — juru kunci lama menyembunyikan barang-barangnya.');return}
+ S.diambil.jamu=1;S.inv.jamu=(S.inv.jamu||0)+1;sfx('pintu',.5);
+ tampilLokasi('Kunci kuningan berputar. Di dalam laci: <b>minyak urut & jamu</b>, dengan tulisan pensil “buat Mak Lastri”.')}
+function lemariJati(){habiskan(5);
+ if(!S.ketemu.cermin){S.ketemu.cermin=1;sfx('derit',.6);
+  tampilLokasi('Pakaian lama, bau kapur barus. Di belakang tumpukan kain ada sesuatu yang dingin dan rata — periksa lagi lebih dalam.');return}
+ ambilTersembunyi('cermin','Di balik pakaian paling belakang: <b>cermin rias oval</b>, dilepas dari dudukannya dan disembunyikan menghadap dinding. Pantulannya terlambat sepersekian detik — atau perasaanmu saja.')}
+function kardusBelakang(){habiskan(5);
+ if(!S.ketemu.minyak){S.ketemu.minyak=1;sfx('derit',.5);
+  tampilLokasi('Kardus “Kopi Senja” kosong semua — kecuali satu yang paling bawah, lebih berat dari yang lain. Bongkar lagi.');return}
+ ambilTersembunyi('minyak','Di kardus paling bawah, di bawah karung kopi kosong: <b>jeriken minyak tanah</b>, masih separuh. Bau menyengat.')}
+function bangkuPos(){habiskan(5);S.ketemu.kentongan=1;sfx('derit',.6);
+ tampilLokasi('Di bawah bangku pos, kentongan tergantung di kail tersembunyi. Berat dan padat. Pak Darman menatapmu: “Pola yang benar, Mas. Jangan asal.”')}
+function jamMushola(){habiskan(5);S._jamAktif=1;sfx('ketukan',.4);
+ tampilLokasi('Jam dinding mushola berhenti. Di belakangnya ada kompartemen kecil yang hanya terbuka bila jarum diputar ke jam yang tepat. Jam berapa dia pertama datang? Ada yang mencatatnya — di foto, atau di catatan.')}
+function jamPilih(x){habiskan(0);
+ if(x!=='02.17'){habiskan(10);sfx('derit',.7);
+  tampilLokasi('Jarum berputar, kompartemen tetap terkunci, dan dari luar mushola terdengar cekikikan jauh. Jam yang salah. <b>10 menit terbuang.</b>');return}
+ S.puzzle.jam=true;S._jamAktif=0;sfx('pintu',.6);
+ tampilLokasi('Klik. Pada <b>02.17</b> kompartemen belakang jam terbuka. Di dalamnya janur kuning terlipat — ambil dari sini.')}
+function kentonganPilih(x){habiskan(0);S.puzzle.kentongan.push(x);sfx('ketukan',x==='keras'?1:.45);
+ const benar=['pelan','pelan','keras','pelan'];
+ if(benar[S.puzzle.kentongan.length-1]!==x){S.puzzle.kentongan=[];habiskan(10);
+  tampilLokasi('Pak Darman menahan tanganmu. “Itu pola tanda bahaya, bukan panggilan. Ulangi dari awal.” <b>10 menit terbuang.</b>');return}
+ if(S.puzzle.kentongan.length<4){tampilLokasi('Ketuk '+x+'. Pak Darman mengangguk pelan. Lanjut.');return}
+ S.diambil.kentongan=1;S.inv.kentongan=(S.inv.kentongan||0)+1;
+ rekrut('darman')}
 function pasang(t,b){const biaya=biayaPasang();habiskan(biaya);S.inv[b]--;S.pasang[t]=b;sfx('ketukan',.7);
  const cocok=TITIK[t].cocok===b;
  tampilLokasi(`Kamu memasang ${BAHAN[b].nama.toLowerCase()} di ${TITIK[t].nama.toLowerCase()}.`+
   (cocok?' Rasanya tepat — seperti memang untuk itu bahan ini ada.':' Entah kenapa rasanya kurang pas. Tapi sudah terpasang; tidak ada waktu membongkarnya.'))}
-function rekrut(k){habiskan(30);
+function rekrut(k){habiskan(20);
  if(k==='lastri')S.inv.jamu--;
- if(k==='darman'&&!S.diambil.kentongan){S.diambil.kentongan=1} /* kentongan tetap di pos, dipakai Darman */
+ if(k==='darman'&&S.inv.kentongan>0)S.inv.kentongan-- ; /* kentongan dipakai Darman menjaga pagar */
  S.sekutu[k]=1;sfx(k==='darman'?'ketukan':'derit',.9);
  tampilLokasi(SEKUTU[k].gabung+`\n\n<b>Sekutu bergabung.</b> Aksi memasang pertahanan sekarang ${biayaPasang()} menit (hemat ${diskon()} menit), dan ${SEKUTU[k].nama} menjaga ${TITIK[SEKUTU[k].titik].nama.toLowerCase()} saat serangan.`)}
 function pergi(l){const b=jarak(S.lok,l);habiskan(b);S.lok=l;sfx(l==='pos'||l==='mushola'||l==='teras'||l==='belakang'?'langkah':'pintu',.5);
@@ -418,7 +498,7 @@ function langkahSerangan(){
    S.hasil.push(t+':tahan');tampilLangkah(teks)}
  else{S.breach++;S.hasil.push(t+':jebol');
    teks+=`<b>${v.nama} JEBOL.</b> `+(S.pasang[t]?BAHAN[S.pasang[t]].nama+' tidak sanggup menahannya.':'Tidak ada apa pun yang menahannya.')+(penjaga?` ${penjaga} berteriak — lalu senyap.`:'');
-   jumpscare(t==='sumur'||t==='jendela'?'assets/wajah-kuntilanak.jpg':(S.breach%2?'assets/wajah-genderuwo.jpg':'assets/wajah-genderuwo-2.jpg'),
+   jumpscare('assets/wajah-tumbal.jpg',
      ()=>tampilLangkah(teks))}
 }
 function tampilLangkah(teks){render(teks);
@@ -432,10 +512,10 @@ function ending(){
  S.phase='ending';
  const sek=Object.keys(S.sekutu);
  let judul,teks,img,fajar=false;
- if(S.breach>=3){S.ending='tumbal';judul='JADI TUMBAL';img='assets/wajah-kuntilanak.jpg';sfx('cekikikan',.8);
+ if(S.breach>=3){S.ending='tumbal';judul='JADI TUMBAL';img='assets/wajah-tumbal.jpg';sfx('cekikikan',.8);
   teks='Terlalu banyak yang jebol. Ritual itu sah sebelum fajar — penghuni terakhir kampung ini diambil juga.\n\nBesok, juru kunci baru akan datang. Kalender Teh Melati masih tergantung. Kardus Kopi Senja masih menumpuk. Kampung ini pandai menyambut orang baru.'}
  else{S.ending='selamat';fajar=true;img='assets/teras.jpg';judul=S.breach===0?'SELAMAT SAMPAI FAJAR':'SELAMAT — DENGAN HARGA';
-  teks='Cahaya pertama menyentuh gerbang. Yang berbulu itu mundur ke pohon-pohon, yang dari sumur tenggelam lagi. Ritual gagal: masih ada yang hidup di kampung ini saat fajar.\n\n'+
+  teks='Cahaya pertama menyentuh gerbang. Perempuan bergaun putih itu mundur ke pohon-pohon, yang dari sumur tenggelam lagi. Ritual gagal: masih ada yang hidup di kampung ini saat fajar.\n\n'+
    (sek.length===2?'Mak Lastri menyeduh jamu di teras. Pak Darman tertidur di bangku pos, kentongan di pangkuan. Kalian bertiga selamat.':
     sek.length===1?(S.sekutu.lastri?'Mak Lastri menggenggam tanganmu. “Kampung ini belum selesai, Nak. Tapi malam ini kita menang.”':'Pak Darman menepuk bahumu. “Besok kita perbaiki pagar itu. Sama-sama.”'):
     'Kamu sendirian di teras. Menang, tapi kampung yang sepi ini sekarang tanggung jawabmu sepenuhnya.')+
@@ -470,9 +550,9 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   if(!adaControllerLama||sudahReload)return; /* SW baru ambil alih dari SW lama: muat ulang sekali */
   sudahReload=true;location.reload();
  });
- navigator.serviceWorker.register('sw.js?v=3').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+ navigator.serviceWorker.register('sw.js?v=4').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
 }
-window.__game={get state(){return S},tampilLokasi,pergi,ambilBahan,pasang,rekrut,periksaTitik,simpan,muat,mulaiSerangan,langkahSerangan,kekuatan,jarak,biayaPasang,LOKASI,TITIK,BAHAN};
+window.__game={get state(){return S},tampilLokasi,pergi,ambilBahan,pasang,rekrut,periksaTitik,simpan,muat,mulaiSerangan,langkahSerangan,kekuatan,jarak,biayaPasang,LOKASI,TITIK,BAHAN,sesajiPilih,jamPilih,kentonganPilih};
 </script>
 </body>
 </html>
