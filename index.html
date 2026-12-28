@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Malam Tumbal</title>
-<!-- malam-tumbal-v5-pointclick-ux-sfx -->
+<!-- malam-tumbal-v6-closeup-fotorealistik -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -125,9 +125,7 @@ button.item.dok{border-color:#7a6438;background:rgba(255,220,150,.1)}
 #zoomVig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.75) 100%)}
 #zoomJudul{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3;
  background:rgba(5,4,2,.78);border:1px solid rgba(255,233,184,.35);color:#ffe9b8;border-radius:18px;padding:6px 16px;font-size:15px;white-space:nowrap}
-#zoomBenda{position:absolute;z-index:3;width:58px;height:58px;margin:-29px;border-radius:50%;border:0;cursor:pointer;
- background:radial-gradient(circle,rgba(255,236,190,.28),transparent 68%);font-size:25px;filter:drop-shadow(0 2px 5px #000);
- animation:denyut 2.6s ease-in-out infinite}
+#zoomBenda{position:absolute;z-index:3;width:110px;height:110px;margin:-55px;border-radius:50%;border:0;cursor:pointer;background:transparent;color:transparent;font-size:0}
 #zoomBar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:8px;justify-content:center;
  padding:26px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.9))}
 #jumpscare{position:fixed;inset:0;z-index:30;background:#000}
@@ -347,7 +345,7 @@ function bukaDokumen(k){sfx('kertas',.8);tutupDrawer();
 function detailItem(k){sfx('ketuk-scene',.7);const d=$('detailItem');d.style.display='block';
  d.innerHTML=`<b>${IKON[k]||''} ${BAHAN[k].nama}</b><br>${DESKRIPSI[k]||''}`;
  const titikHere=Object.keys(TITIK).filter(t=>TITIK[t].lok===S.lok&&S.ditemukan[t]&&!S.pasang[t]&&k!=='jamu');
- titikHere.forEach(t=>{const b=tombol(`Pakai di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>pasang(t,k));d.appendChild(b)});
+ titikHere.forEach(t=>{const b=tombol(`Pakai di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>bukaZoom({label:TITIK[t].nama+' — pasang '+BAHAN[k].nama.toLowerCase(),fn:()=>pasang(t,k)}));d.appendChild(b)});
  if(k==='jamu'&&S.lok==='mushola'&&!S.sekutu.lastri)
   d.appendChild(tombol('Serahkan ke Mak Lastri',20,()=>rekrut('lastri')));
  if(k==='kentongan'&&S.lok==='pos'&&!S.sekutu.darman)
@@ -373,26 +371,33 @@ function mintaHint(){const[goal,tingkat]=hambatanKini();
  if(S.hintGoal!==goal){S.hintGoal=goal;S.hint=0}
  const i=Math.min(S.hint,tingkat.length-1);S.hint++;
  sfx('bel',.35);$('hintTeks').textContent='🕯 '+tingkat[i]+(i<tingkat.length-1?' (ketuk lagi untuk lebih jelas)':'')}
-const BENDA_ZOOM=[['nampan','🧂'],['laci','🍶'],['lemari','🪞'],['kardus','🛢️'],['bangku','🥁'],
- ['jam dinding','🌿'],['catatan','📜'],['foto','🖼️'],['radio','📻'],['gerbang','🔒'],['jendela','🪟'],
- ['pintu belakang','🚪'],['sumur','🕳️'],['langit-langit','🏠'],['kalender','📅'],['rak','🧄'],
- ['sepeda','🚲'],['mimbar','🕌'],['papan','🪧']];
+const CLOSEUP=[
+ ['nampan','assets/closeup/nampan.jpg',22,72],['laci','assets/closeup/laci.jpg',45,55],
+ ['lemari','assets/closeup/lemari.jpg',68,42],['tumpukan kardus','assets/closeup/kardus.jpg',38,68],
+ ['bangku','assets/closeup/bangku.jpg',47,55],['kentongan','assets/closeup/bangku.jpg',47,55],
+ ['jam dinding','assets/closeup/jam.jpg',68,58],['kompartemen jam','assets/closeup/jam.jpg',68,58],
+ ['janur','assets/closeup/jam.jpg',68,58],
+ ['gerbang','assets/closeup/pagar.jpg',68,50],['pagar','assets/closeup/pagar.jpg',68,50],
+ ['jendela','assets/closeup/jendela.jpg',50,50],['pintu belakang','assets/closeup/pintu.jpg',55,55],
+ ['sumur','assets/closeup/sumur.jpg',50,65],['langit-langit','assets/closeup/genteng.jpg',45,45],
+ ['genteng','assets/closeup/genteng.jpg',45,45]];
+function closeupUntuk(label){const l=label.toLowerCase();return CLOSEUP.find(([k])=>l.includes(k))}
 function bukaZoom(a,pos){
  sfx('derit',.55);setTimeout(()=>sfx('ketuk-scene',.7),200);
  const z=$('zoom'),im=$('zoomImg');
- im.src=$('scene').src;im.style.transformOrigin=pos[0]+'% '+pos[1]+'%';
- im.style.transform='scale(1)';requestAnimationFrame(()=>im.style.transform='scale(2.5)');
- $('zoomJudul').textContent='🔍 '+a.label;
- const cocok=BENDA_ZOOM.find(([k])=>a.label.toLowerCase().includes(k));
- const benda=$('zoomBenda');
- benda.textContent=cocok?cocok[1]:'✦';
- benda.style.left=(38+((pos[0]*7)%24))+'%';benda.style.top=(40+((pos[1]*5)%22))+'%';
+ const cu=closeupUntuk(a.label);
+ if(cu){im.src=cu[1];im.style.transformOrigin='50% 50%';im.style.transform='scale(1.12)';
+  requestAnimationFrame(()=>im.style.transform='scale(1)')}
+ else{im.src=$('scene').src;im.style.transformOrigin=(pos?pos[0]:50)+'% '+(pos?pos[1]:50)+'%';
+  im.style.transform='scale(1)';requestAnimationFrame(()=>im.style.transform='scale(2.5)')}
+ $('zoomJudul').textContent=a.label;
+ const benda=$('zoomBenda');benda.textContent='';
+ benda.style.left=(cu?cu[2]:50)+'%';benda.style.top=(cu?cu[3]:50)+'%';
  const jalan=()=>{$('zoom').classList.add('hidden');a.fn()};
  benda.onclick=jalan;
  const bar=$('zoomBar');bar.innerHTML='';
- const b1=tombol(a.label,0,jalan);bar.appendChild(b1);
- const b2=tombol('↩ Kembali',0,()=>{$('zoom').classList.add('hidden');sfx('ketuk-scene',.6)});
- bar.appendChild(b2);
+ bar.appendChild(tombol(a.label,0,jalan));
+ bar.appendChild(tombol('↩ Kembali',0,()=>{$('zoom').classList.add('hidden');sfx('ketuk-scene',.6)}));
  z.classList.remove('hidden');
 }
 function tombol(label,biaya,fn,kelas){
@@ -498,29 +503,29 @@ function tampilLokasi(narasiTambahan){
  }
  if(S.lok==='teras')periksa.push({label:'Lihat papan nama rumah',fn:()=>aksiFlavor('“Kopi Senja”. Dulu rumah ini warung kopi paling ramai di kampung. Sekarang kamu juru kuncinya — dan satu-satunya yang tersisa.',5)});
  if(periksa.length){grup('👁 Periksa','Jam berhenti selama kamu berpikir, berjalan saat kamu bertindak. Barang tidak dipajang — cari.');
-  periksa.forEach(a=>tambah(tombol(a.label,5,a.fn)))}
+  periksa.forEach(a=>tambah(tombol(a.label,5,()=>bukaZoom(a))))}
  /* --- puzzle sesaji --- */
  if(S.lok==='dapur'&&S._sesajiAktif&&!S.puzzle.sesajiBeres){
   grup('🧩 Nampan sesaji','Susun urutannya. Salah urutan = mulai lagi, waktu terbuang.');
-  ['Kopi pahit','Bunga melati','Kemenyan'].forEach(x=>tambah(tombol('Letakkan '+x.toLowerCase(),0,()=>sesajiPilih(x))));
+  ['Kopi pahit','Bunga melati','Kemenyan'].forEach(x=>tambah(tombol('Letakkan '+x.toLowerCase(),0,()=>bukaZoom({label:'Nampan sesaji — letakkan '+x.toLowerCase(),fn:()=>sesajiPilih(x)}))));
  }
  /* --- puzzle jam --- */
  if(S.lok==='mushola'&&S._jamAktif&&!S.puzzle.jam){
   grup('🧩 Jam dinding','Putar jarum ke jam yang benar.');
-  ['23.45','00.00','02.17','03.33'].forEach(x=>tambah(tombol('Putar ke '+x,0,()=>jamPilih(x))));
+  ['23.45','00.00','02.17','03.33'].forEach(x=>tambah(tombol('Putar ke '+x,0,()=>bukaZoom({label:'Jam dinding — putar ke '+x,fn:()=>jamPilih(x)}))));
  }
  /* --- puzzle kentongan --- */
  if(S.lok==='pos'&&S.ketemu.kentongan&&!S.sekutu.darman){
   grup('🤝 Kentongan','Pukul dengan pola panggilan yang benar. Salah pola = mulai lagi.');
-  tambah(tombol('Ketuk pelan',0,()=>kentonganPilih('pelan')));
-  tambah(tombol('Ketuk keras',0,()=>kentonganPilih('keras')));
+  tambah(tombol('Ketuk pelan',0,()=>bukaZoom({label:'Kentongan — ketuk pelan',fn:()=>kentonganPilih('pelan')})));
+  tambah(tombol('Ketuk keras',0,()=>bukaZoom({label:'Kentongan — ketuk keras',fn:()=>kentonganPilih('keras')})));
  }
  /* --- pasang pertahanan --- */
  const bisaPasang=Object.keys(TITIK).filter(t=>TITIK[t].lok===S.lok&&S.ditemukan[t]&&!S.pasang[t]);
  const bahanPunya=Object.keys(S.inv).filter(k=>S.inv[k]>0&&k!=='jamu');
  if(bisaPasang.length&&bahanPunya.length){grup('🛡 Pasang',diskon()?`Dibantu sekutu, hemat ${diskon()} menit.`:'Bahan yang cocok menahan serangan; yang salah hampir tidak berguna.');
   bisaPasang.forEach(t=>bahanPunya.forEach(b=>
-   tambah(tombol(`Pasang ${BAHAN[b].nama.toLowerCase()} di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>pasang(t,b)))))}
+   tambah(tombol(`Pasang ${BAHAN[b].nama.toLowerCase()} di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>bukaZoom({label:TITIK[t].nama+' — pasang '+BAHAN[b].nama.toLowerCase(),fn:()=>pasang(t,b)})))))}
  else if(bisaPasang.length){grup('🛡 Pasang','Titik lemah di sini belum terjaga — kamu tidak membawa bahan.')}
  /* --- sekutu --- */
  if(adaSekutu){const[k,v]=adaSekutu;grup('🤝 Sekutu');
@@ -703,7 +708,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
   if(!adaControllerLama||sudahReload)return; /* SW baru ambil alih dari SW lama: muat ulang sekali */
   sudahReload=true;location.reload();
  });
- navigator.serviceWorker.register('sw.js?v=5').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+ navigator.serviceWorker.register('sw.js?v=6').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
 }
 window.__game={get state(){return S},bukaZoom,bukaDokumen,detailItem,mintaHint,jurnalTujuan,toast,tampilLokasi,pergi,ambilBahan,pasang,rekrut,periksaTitik,simpan,muat,mulaiSerangan,langkahSerangan,kekuatan,jarak,biayaPasang,LOKASI,TITIK,BAHAN,sesajiPilih,jamPilih,kentonganPilih};
 </script>
