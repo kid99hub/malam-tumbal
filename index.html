@@ -5,59 +5,104 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Malam Tumbal</title>
+<!-- malam-tumbal-v2-ui-fullscreen -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#050607;color:#e8e2d4;font-family:Georgia,'Times New Roman',serif;overflow:hidden;
- user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none}
-#app{position:fixed;inset:0;display:flex;flex-direction:column}
-#sceneWrap{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
-#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%;transition:opacity .45s,filter 2s}
+html,body{height:100%;height:100dvh;background:#000;color:#e8e2d4;font-family:Georgia,'Times New Roman',serif;overflow:hidden;
+ user-select:none;-webkit-user-select:none;touch-action:manipulation;overscroll-behavior:none;position:fixed;inset:0}
+#app{position:fixed;inset:0}
+#sceneWrap{position:absolute;inset:0;background:#000;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;transition:opacity .45s,filter 2s}
 #scene.fajar{filter:brightness(1.55) saturate(1.15) hue-rotate(-12deg)}
-#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
-.spot{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;cursor:pointer;background:transparent;border:0}
+#vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.6) 100%)}
+.spot{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;cursor:pointer;background:transparent;border:0;z-index:3}
 .spot::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;
  background:rgba(255,236,190,.55);box-shadow:0 0 10px 3px rgba(255,220,150,.28);animation:denyut 3.2s ease-in-out infinite}
 @keyframes denyut{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:.85;transform:scale(1.25)}}
-#topbar{position:absolute;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 12px;
- background:linear-gradient(rgba(0,0,0,.72),transparent);font-size:15px;z-index:5;pointer-events:none}
-#jam{font-size:22px;letter-spacing:1px;color:#ffe9b8;text-shadow:0 1px 4px #000}
-#sisa{color:#ffb3a0}
-#lokasi{margin-left:auto;font-style:italic;color:#d8cfb8;text-shadow:0 1px 4px #000}
-#panel{background:linear-gradient(#141109,#0b0906);border-top:1px solid #3a2f1c;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
- max-height:46%;overflow-y:auto;scrollbar-width:none}
-#panel::-webkit-scrollbar{display:none}
-#narasi{font-size:16.5px;line-height:1.5;min-height:48px;white-space:pre-line}
+/* HUD pojok kecil */
+#topbar{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:flex-start;
+ padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));z-index:6;pointer-events:none}
+.pill{background:rgba(5,4,2,.62);border:1px solid rgba(255,233,184,.22);border-radius:20px;padding:4px 12px;
+ backdrop-filter:blur(3px);text-shadow:0 1px 3px #000;white-space:nowrap}
+#jam{font-size:19px;letter-spacing:1px;color:#ffe9b8}
+#sisa{font-size:13px;color:#ffb3a0;align-self:center}
+#lokasi{margin-left:auto;font-style:italic;font-size:13.5px;color:#e6dcc2;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#tasBtn{pointer-events:auto;font-family:inherit;font-size:15px;color:#ffe9b8;cursor:pointer;padding:4px 11px}
+/* Bar bawah: narasi overlay + tab aksi, gambar tetap penuh di belakang */
+#bottom{position:absolute;left:0;right:0;bottom:0;z-index:7;
+ padding:16px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+ background:linear-gradient(transparent,rgba(0,0,0,.78) 38%,rgba(0,0,0,.92))}
+#narasiWrap{cursor:pointer}
+#narasi{font-size:16px;line-height:1.42;text-shadow:0 1px 4px #000;max-width:860px;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
 #narasi b{color:#ffe9b8}
-#inv{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;font-size:13px}
-.chip{border:1px solid #55452a;border-radius:20px;padding:3px 10px;color:#e6d9b8;background:rgba(255,233,184,.05)}
-.chip.sekutu{border-color:#5d7350;color:#cfe3bb}
-#pilihan{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-button.aksi{font-family:inherit;font-size:15px;color:#f0e6cc;background:#241b0f;border:1px solid #6b5732;border-radius:8px;
+#lanjutBaca{font-size:11.5px;color:#ffcf87;letter-spacing:1px;margin-top:1px;min-height:14px}
+#barisAksi{display:flex;gap:6px;align-items:stretch;margin-top:2px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+button.tab{font-family:inherit;font-size:13.5px;color:#f0e6cc;background:rgba(36,27,15,.82);border:1px solid #6b5732;
+ border-radius:20px;padding:7px 13px;cursor:pointer;backdrop-filter:blur(3px)}
+button.tab.aktif{background:#6b4d1c;border-color:#ffcf87;color:#fff3d6}
+button.tab.bahayaTab{background:rgba(43,15,12,.85);border-color:#8a3b2e;color:#ffd9cf}
+#aksiUtama{display:flex}
+#aksiUtama button.aksi{font-size:16px;padding:8px 20px;border-radius:20px}
+/* Sheet aksi geser */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:8;max-height:52dvh;overflow:hidden;
+ background:linear-gradient(rgba(16,12,6,.94),rgba(8,6,3,.97));border-top:1px solid #6b5732;border-radius:16px 16px 0 0;
+ padding:10px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+ transform:translateY(112%);transition:transform .28s ease;backdrop-filter:blur(4px)}
+#sheet.open{transform:translateY(0)}
+#sheetKepala{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#sheetJudul{font-size:12px;letter-spacing:2px;color:#c9b586;text-transform:uppercase}
+#sheetTutup{margin-left:auto;font-family:inherit;font-size:14px;color:#f0e6cc;background:transparent;border:1px solid #6b5732;border-radius:16px;padding:3px 12px;cursor:pointer}
+#pilihan{display:flex;flex-wrap:wrap;gap:8px}
+button.aksi{font-family:inherit;font-size:15px;color:#f0e6cc;background:#241b0f;border:1px solid #6b5732;border-radius:10px;
  padding:10px 14px;cursor:pointer;text-align:left}
 button.aksi:active{background:#3a2c15}
 button.aksi .biaya{color:#ffb3a0;font-size:13px;margin-left:6px;white-space:nowrap}
 button.aksi.pergi{background:#131a12;border-color:#42563a}
 button.aksi.bahaya{background:#2b0f0c;border-color:#8a3b2e;color:#ffd9cf}
 button.aksi:disabled{opacity:.38;cursor:default}
-.grp{width:100%;font-size:12px;letter-spacing:2px;color:#9a8a66;margin-top:4px;text-transform:uppercase}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.76);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.seksi{display:none;flex-wrap:wrap;gap:8px;width:100%}
+.seksi.aktif{display:flex}
+.catatanSeksi{width:100%;font-size:13.5px;color:#c9b586;font-style:italic}
+/* Drawer tas kanan */
+#drawer{position:absolute;top:0;right:0;bottom:0;z-index:9;width:min(300px,78vw);
+ background:linear-gradient(270deg,rgba(12,9,4,.96),rgba(12,9,4,.9));border-left:1px solid #6b5732;
+ padding:calc(52px + env(safe-area-inset-top)) 14px 14px;transform:translateX(112%);transition:transform .28s ease}
+#drawer.open{transform:translateX(0)}
+#drawer h3{font-size:12px;letter-spacing:2px;color:#c9b586;text-transform:uppercase;margin-bottom:10px;font-weight:normal}
+#inv{display:flex;flex-wrap:wrap;gap:6px;font-size:13.5px}
+.chip{border:1px solid #55452a;border-radius:20px;padding:4px 11px;color:#e6d9b8;background:rgba(255,233,184,.06)}
+.chip.sekutu{border-color:#5d7350;color:#cfe3bb}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:14px}
 #overlay.hidden,.hidden{display:none!important}
-.kartu{max-width:640px;text-align:center}
-.kartu h1{font-size:44px;letter-spacing:6px;color:#ffe9b8;font-weight:normal;text-shadow:0 0 24px rgba(255,180,80,.35)}
-.kartu h2{font-size:30px;letter-spacing:3px;color:#ffe9b8;font-weight:normal}
-.kartu p{margin:14px 0;line-height:1.65;font-size:16.5px;color:#ddd2b8}
-.kartu .kecil{font-size:13.5px;color:#9a8a66}
-.kartu button{margin:6px}
+.kartu{max-width:720px;max-height:94dvh;overflow:hidden;text-align:center;background:rgba(8,6,3,.72);
+ border:1px solid rgba(255,233,184,.18);border-radius:16px;padding:16px 22px;backdrop-filter:blur(3px)}
+.kartu h1{font-size:38px;letter-spacing:6px;color:#ffe9b8;font-weight:normal;text-shadow:0 0 24px rgba(255,180,80,.35)}
+.kartu h2{font-size:27px;letter-spacing:3px;color:#ffe9b8;font-weight:normal}
+.kartu p{margin:9px 0;line-height:1.5;font-size:15.5px;color:#e2d7bd}
+.kartu .kecil{font-size:13px;color:#b3a37e}
+.kartu button{margin:5px}
 .kartu a{color:#ffd98a}
 #jumpscare{position:fixed;inset:0;z-index:30;background:#000}
 #jumpscare img{width:100%;height:100%;object-fit:cover;animation:guncang .09s linear infinite}
 @keyframes guncang{0%{transform:translate(0,0) scale(1.06)}25%{transform:translate(-9px,5px) scale(1.09)}
  50%{transform:translate(8px,-6px) scale(1.07)}75%{transform:translate(-6px,-4px) scale(1.1)}100%{transform:translate(7px,6px) scale(1.08)}}
-#putar{position:fixed;inset:0;z-index:40;background:#050607;display:none;align-items:center;justify-content:center;
- text-align:center;padding:24px;font-size:18px;line-height:1.6}
-@media (orientation:portrait){#putar{display:flex}}
+@media (orientation:portrait){
+ #scene{object-position:50% 30%}
+ #narasi{font-size:15.5px}
+ #sisa{display:none}
+ #lokasi{max-width:42vw}
+ .kartu h1{font-size:32px}
+}
+@media (max-height:430px){
+ #narasi{font-size:14.5px;line-height:1.35}
+ button.tab{padding:5px 11px;font-size:12.5px}
+ .kartu h1{font-size:28px}.kartu p{font-size:13.5px;margin:6px 0;line-height:1.4}
+ #sheet{max-height:62dvh}
+}
 </style>
 </head>
 <body>
@@ -66,18 +111,28 @@ button.aksi:disabled{opacity:.38;cursor:default}
     <img id="scene" alt="">
     <div id="vignette"></div>
     <div id="spots"></div>
-    <div id="topbar"><span id="jam">22.00</span><span id="sisa"></span><span id="lokasi"></span></div>
-  </div>
-  <div id="panel">
-    <div id="narasi"></div>
-    <div id="inv"></div>
-    <div id="pilihan"></div>
+    <div id="topbar">
+      <span class="pill" id="jam">22.00</span><span class="pill" id="sisa"></span>
+      <span class="pill" id="lokasi"></span>
+      <button class="pill" id="tasBtn" aria-label="Tas bahan dan sekutu">🎒</button>
+    </div>
+    <div id="bottom">
+      <div id="narasiWrap" title="Ketuk untuk lanjut membaca">
+        <div id="narasi"></div>
+        <div id="lanjutBaca"></div>
+      </div>
+      <div id="barisAksi"><div id="tabs"></div><div id="aksiUtama"></div></div>
+    </div>
+    <div id="sheet">
+      <div id="sheetKepala"><span id="sheetJudul"></span><button id="sheetTutup">Tutup ✕</button></div>
+      <div id="pilihan"></div>
+    </div>
+    <div id="drawer"><h3>Tas · Sekutu · Pertahanan</h3><div id="inv"></div></div>
   </div>
 </div>
 
 <div id="overlay"><div class="kartu" id="kartu"></div></div>
 <div id="jumpscare" class="hidden"><img id="jumpimg" alt=""></div>
-<div id="putar"><div>Putar HP-mu menyamping.<br>Malam ini panjang, layarnya harus lebar.</div></div>
 
 <script>
 'use strict';
@@ -159,11 +214,34 @@ document.addEventListener('pointerdown',mulaiAudio,{once:false});
 
 /* ============ RENDER ============ */
 function setScene(src){const im=$('scene');if(!im.src.endsWith(src)){im.style.opacity=0;im.src=src;im.onload=()=>im.style.opacity=1;setTimeout(()=>im.style.opacity=1,500)}}
+/* narasi overlay berhalaman: maks 3 baris, ketuk untuk lanjut */
+let halamanNarasi=[],halamanIdx=0;
+function potongNarasi(html){
+ const bersih=html.replace(/<[^>]+>/g,'');
+ const kalimat=bersih.split(/(?<=[.!?…])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+ const potong=[];let kini='';
+ for(const k of kalimat){
+  if(kini&&(kini+' '+k).length>165){potong.push(kini);kini=k}else kini=kini?kini+' '+k:k;
+ }
+ if(kini)potong.push(kini);
+ return potong.length?potong:[bersih];
+}
+function tampilHalaman(){
+ $('narasi').textContent=halamanNarasi[halamanIdx]||'';
+ $('lanjutBaca').textContent=halamanNarasi.length>1
+  ?(halamanIdx<halamanNarasi.length-1?'▸ ketuk teks untuk lanjut ('+(halamanIdx+1)+'/'+halamanNarasi.length+')':'· ('+halamanNarasi.length+'/'+halamanNarasi.length+')'):'';
+}
+$('narasiWrap').addEventListener('click',()=>{
+ if(halamanIdx<halamanNarasi.length-1){halamanIdx++;tampilHalaman()}
+});
 function render(narasi){
  $('jam').textContent=jamStr();
- $('sisa').textContent='· sisa '+S.sisa+' menit ke fajar';
+ $('sisa').textContent='sisa '+S.sisa+' mnt';
  $('lokasi').textContent=S.phase==='serangan'?'Serangan':LOKASI[S.lok].nama;
- if(narasi!==undefined)$('narasi').innerHTML=narasi;
+ if(narasi!==undefined){
+  $('narasi').dataset.full=narasi.replace(/<[^>]+>/g,'');
+  halamanNarasi=narasi?potongNarasi(narasi):[];halamanIdx=0;tampilHalaman();
+ }
  const inv=Object.entries(S.inv).filter(([,n])=>n>0).map(([k,n])=>`<span class="chip">${BAHAN[k].nama}${n>1?' ×'+n:''}</span>`);
  const sek=Object.keys(S.sekutu).map(k=>`<span class="chip sekutu">${SEKUTU[k].nama} · jaga ${TITIK[SEKUTU[k].titik].nama.toLowerCase()}</span>`);
  const pas=Object.entries(S.pasang).map(([t,b])=>`<span class="chip">${TITIK[t].nama}: ${BAHAN[b].nama}</span>`);
@@ -172,9 +250,46 @@ function render(narasi){
 function tombol(label,biaya,fn,kelas){
  const b=document.createElement('button');b.className='aksi '+(kelas||'');
  b.innerHTML=label+(biaya?`<span class="biaya">${biaya} menit</span>`:'');
- b.onclick=()=>{mulaiAudio();fn()};return b;
+ b.onclick=()=>{mulaiAudio();tutupSheet();tutupDrawer();fn()};return b;
 }
-function grup(teks){const d=document.createElement('div');d.className='grp';d.textContent=teks;return d}
+/* aksi berkelompok: tab ringkas di bar bawah, isi di sheet geser */
+let seksiKini=null,labelKini='';
+function resetAksi(){
+ $('pilihan').innerHTML='';$('tabs').innerHTML='';$('aksiUtama').innerHTML='';
+ seksiKini=null;labelKini='';tutupSheet();
+}
+function grup(label,catatan){
+ labelKini=label;
+ const d=document.createElement('div');d.className='seksi';d.dataset.label=label;
+ if(catatan){const c=document.createElement('div');c.className='catatanSeksi';c.textContent=catatan;d.appendChild(c)}
+ $('pilihan').appendChild(d);seksiKini=d;
+ const t=document.createElement('button');t.className='tab'+(label.includes('⚠')?' bahayaTab':'');
+ t.textContent=label;t.dataset.label=label;
+ t.onclick=()=>{mulaiAudio();$('sheet').classList.contains('open')&&$('sheetJudul').textContent===label?tutupSheet():bukaSheet(label)};
+ $('tabs').appendChild(t);
+ return d;
+}
+function tambah(el){
+ if(el.classList&&el.classList.contains('aksi'))el.dataset.cat=labelKini;
+ (seksiKini||$('pilihan')).appendChild(el);return el;
+}
+function bukaSheet(label){
+ document.querySelectorAll('.seksi').forEach(d=>d.classList.toggle('aktif',d.dataset.label===label));
+ document.querySelectorAll('button.tab').forEach(t=>t.classList.toggle('aktif',t.dataset.label===label));
+ $('sheetJudul').textContent=label;$('sheet').classList.add('open');
+}
+function tutupSheet(){$('sheet').classList.remove('open');
+ document.querySelectorAll('button.tab').forEach(t=>t.classList.remove('aktif'))}
+function tutupDrawer(){$('drawer').classList.remove('open')}
+$('sheetTutup').onclick=tutupSheet;
+$('tasBtn').onclick=e=>{e.stopPropagation();$('drawer').classList.toggle('open')};
+$('scene').addEventListener('click',()=>{tutupSheet();tutupDrawer()});
+function aksiUtamaTampil(b){resetAksi();$('aksiUtama').appendChild(b)}
+function masukFullscreen(){
+ try{const el=document.documentElement;
+  if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+ }catch(e){}
+}
 
 function habiskan(menit){
  S.sisa=Math.max(0,S.sisa-menit);
@@ -188,7 +303,7 @@ function tampilLokasi(narasiTambahan){
  setScene(adaSekutu?SEKUTU[adaSekutu[0]].img:L.img);
  $('scene').classList.remove('fajar');
  render((narasiTambahan?narasiTambahan+'\n\n':'')+L.desc+(adaSekutu?'\n\n'+SEKUTU[adaSekutu[0]].sapa:''));
- const P=$('pilihan');P.innerHTML='';
+ resetAksi();
  /* --- periksa --- */
  const periksa=[];
  for(const[t,v]of Object.entries(TITIK))if(v.lok===S.lok&&!S.ditemukan[t])
@@ -197,40 +312,40 @@ function tampilLokasi(narasiTambahan){
  if(S.lok==='tamu')periksa.push({label:'Lihat kalender di dinding',fn:()=>aksiFlavor('Kalender “Teh Melati Rumah 2027”. Spot iklan warung — kalau kampung ini selamat sampai fajar, kalender ini masih akan tergantung tahun depan.',5)});
  if(S.lok==='dapur'||S.lok==='belakang')periksa.push({label:'Lihat tumpukan kardus',fn:()=>aksiFlavor('Kardus “Kopi Senja — kopi bubuk robusta”. Stok warung yang tidak sempat dijual. Pemiliknya hilang malam kedua.',5)});
  if(S.lok==='teras')periksa.push({label:'Lihat papan nama rumah',fn:()=>aksiFlavor('“Kopi Senja”. Dulu rumah ini warung kopi paling ramai di kampung. Sekarang kamu juru kuncinya — dan satu-satunya yang tersisa.',5)});
- if(periksa.length){P.appendChild(grup('Periksa — jam berhenti selama kamu berpikir, berjalan saat kamu bertindak'));
-  periksa.forEach(a=>P.appendChild(tombol(a.label,10,a.fn)))}
+ if(periksa.length){grup('👁 Periksa','Jam berhenti selama kamu berpikir, berjalan saat kamu bertindak.');
+  periksa.forEach(a=>tambah(tombol(a.label,10,a.fn)))}
  /* --- ambil bahan --- */
  const ambil=Object.entries(BAHAN).filter(([k,v])=>v.lok===S.lok&&!S.diambil[k]);
- if(ambil.length){P.appendChild(grup('Ambil'));
-  ambil.forEach(([k,v])=>P.appendChild(tombol('Ambil '+v.nama.toLowerCase(),5,()=>ambilBahan(k))))}
+ if(ambil.length){grup('✋ Ambil');
+  ambil.forEach(([k,v])=>tambah(tombol('Ambil '+v.nama.toLowerCase(),5,()=>ambilBahan(k))))}
  /* --- pasang pertahanan --- */
  const bisaPasang=Object.keys(TITIK).filter(t=>TITIK[t].lok===S.lok&&S.ditemukan[t]&&!S.pasang[t]);
  const bahanPunya=Object.keys(S.inv).filter(k=>S.inv[k]>0&&k!=='jamu');
- if(bisaPasang.length&&bahanPunya.length){P.appendChild(grup('Pasang pertahanan'+(diskon()?` — dibantu sekutu, hemat ${diskon()} menit`:'')));
+ if(bisaPasang.length&&bahanPunya.length){grup('🛡 Pasang',diskon()?`Dibantu sekutu, hemat ${diskon()} menit.`:'Bahan yang cocok menahan serangan; yang salah hampir tidak berguna.');
   bisaPasang.forEach(t=>bahanPunya.forEach(b=>
-   P.appendChild(tombol(`Pasang ${BAHAN[b].nama.toLowerCase()} di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>pasang(t,b)))))}
- else if(bisaPasang.length){P.appendChild(grup('Titik lemah di sini belum terjaga — kamu tidak membawa bahan'))}
+   tambah(tombol(`Pasang ${BAHAN[b].nama.toLowerCase()} di ${TITIK[t].nama.toLowerCase()}`,biayaPasang(),()=>pasang(t,b)))))}
+ else if(bisaPasang.length){grup('🛡 Pasang','Titik lemah di sini belum terjaga — kamu tidak membawa bahan.')}
  /* --- sekutu --- */
- if(adaSekutu){const[k,v]=adaSekutu;P.appendChild(grup('Sekutu'));
+ if(adaSekutu){const[k,v]=adaSekutu;grup('🤝 Sekutu');
   if(k==='lastri'){
-   if(S.inv.jamu>0)P.appendChild(tombol('Serahkan minyak urut & jamu ke Mak Lastri',30,()=>rekrut('lastri')));
-   else P.appendChild(tombol('Tanya Mak Lastri',10,()=>{habiskan(10);tampilLokasi(SEKUTU.lastri.syarat)}));
+   if(S.inv.jamu>0)tambah(tombol('Serahkan minyak urut & jamu ke Mak Lastri',30,()=>rekrut('lastri')));
+   else tambah(tombol('Tanya Mak Lastri',10,()=>{habiskan(10);tampilLokasi(SEKUTU.lastri.syarat)}));
   }else{
-   if(S.inv.kentongan>0||!S.diambil.kentongan)P.appendChild(tombol('Pukul kentongan tiga kali',30,()=>rekrut('darman')));
-   else P.appendChild(tombol('Tanya Pak Darman',10,()=>{habiskan(10);tampilLokasi(SEKUTU.darman.syarat+'\n\nTapi kentongan itu sudah kamu pasang di tempat lain. Pak Darman menatapmu lama, lalu menggeleng.')}));
+   if(S.inv.kentongan>0||!S.diambil.kentongan)tambah(tombol('Pukul kentongan tiga kali',30,()=>rekrut('darman')));
+   else tambah(tombol('Tanya Pak Darman',10,()=>{habiskan(10);tampilLokasi(SEKUTU.darman.syarat+'\n\nTapi kentongan itu sudah kamu pasang di tempat lain. Pak Darman menatapmu lama, lalu menggeleng.')}));
   }}
  /* --- simpan --- */
- if(S.lok==='pos'||S.lok==='mushola'){P.appendChild(grup('Tempat aman'));
-  const b=tombol(`Simpan permainan (${S.simpan}/3)`,0,simpan);b.disabled=S.simpan>=3;P.appendChild(b);
-  if(localStorage.getItem('malam-tumbal-save'))P.appendChild(tombol('Muat simpanan',0,muat));
+ if(S.lok==='pos'||S.lok==='mushola'){grup('💾 Simpan','Tempat aman. Maksimal 3 simpanan per malam.');
+  const b=tombol(`Simpan permainan (${S.simpan}/3)`,0,simpan);b.disabled=S.simpan>=3;tambah(b);
+  if(localStorage.getItem('malam-tumbal-save'))tambah(tombol('Muat simpanan',0,muat));
  }
  /* --- pergi --- */
- P.appendChild(grup('Pergi ke'));
+ grup('🚶 Pergi');
  Object.keys(LOKASI).filter(l=>l!==S.lok).forEach(l=>
-  P.appendChild(tombol(LOKASI[l].nama,jarak(S.lok,l),()=>pergi(l),'pergi')));
+  tambah(tombol(LOKASI[l].nama,jarak(S.lok,l),()=>pergi(l),'pergi')));
  /* --- serangan --- */
- P.appendChild(grup('Kalau sudah siap — atau sudah tidak ada waktu'));
- P.appendChild(tombol('Hadapi serangan sekarang',0,konfirmasiSerangan,'bahaya'));
+ grup('⚠ Serangan','Kalau sudah siap — atau sudah tidak ada waktu.');
+ tambah(tombol('Hadapi serangan sekarang',0,konfirmasiSerangan,'bahaya'));
  /* --- spot ketuk halus --- */
  const SP=$('spots');SP.innerHTML='';
  (SPOT[S.lok]||[]).forEach((pos,i)=>{
@@ -268,9 +383,10 @@ function muat(){try{const d=JSON.parse(localStorage.getItem('malam-tumbal-save')
 function konfirmasiSerangan(){
  const terjaga=Object.keys(S.pasang).length,sek=Object.keys(S.sekutu).length;
  render(`<b>Hadapi serangan sekarang?</b>\nPertahanan terpasang: ${terjaga} dari ${Object.keys(S.ditemukan).length} titik lemah yang kamu temukan. Sekutu: ${sek}. Sisa waktu ${S.sisa} menit akan hangus.`);
- const P=$('pilihan');P.innerHTML='';
- P.appendChild(tombol('Ya, hadapi sekarang',0,()=>mulaiSerangan('Kamu mematikan lampu teras. Kampung menahan napas.'),'bahaya'));
- P.appendChild(tombol('Belum, lanjut persiapan',0,()=>tampilLokasi()));
+ grup('⚠ Serangan');
+ tambah(tombol('Ya, hadapi sekarang',0,()=>mulaiSerangan('Kamu mematikan lampu teras. Kampung menahan napas.'),'bahaya'));
+ tambah(tombol('Belum, lanjut persiapan',0,()=>tampilLokasi()));
+ bukaSheet('⚠ Serangan');
  $('spots').innerHTML='';
 }
 
@@ -282,8 +398,7 @@ function mulaiSerangan(pembuka){
  S.phase='serangan';S.seranganIdx=0;S.breach=0;S.hasil=[];
  $('spots').innerHTML='';sfx('jantung',.8);
  render('<b>'+pembuka+'</b>\nMereka datang sebelum fajar, seperti dijanjikan ritual itu.');
- const P=$('pilihan');P.innerHTML='';
- P.appendChild(tombol('Lanjut',0,langkahSerangan,'bahaya'));
+ aksiUtamaTampil(tombol('Lanjut ▸',0,langkahSerangan,'bahaya'));
 }
 function langkahSerangan(){
  if(S.seranganIdx>=URUTAN.length)return ending();
@@ -298,8 +413,8 @@ function langkahSerangan(){
    jumpscare(t==='sumur'||t==='jendela'?'assets/wajah-kuntilanak.jpg':(S.breach%2?'assets/wajah-genderuwo.jpg':'assets/wajah-genderuwo-2.jpg'),
      ()=>tampilLangkah(teks))}
 }
-function tampilLangkah(teks){render(teks);const P=$('pilihan');P.innerHTML='';
- P.appendChild(tombol(S.seranganIdx>=URUTAN.length?'Fajar…':'Lanjut',0,langkahSerangan,'bahaya'))}
+function tampilLangkah(teks){render(teks);
+ aksiUtamaTampil(tombol(S.seranganIdx>=URUTAN.length?'Fajar… ▸':'Lanjut ▸',0,langkahSerangan,'bahaya'))}
 function jumpscare(img,lanjut){
  const j=$('jumpscare');$('jumpimg').src=img;j.classList.remove('hidden');
  sfx('hit-jeritan',1);sfx('jeritan',.9);
@@ -318,12 +433,12 @@ function ending(){
     'Kamu sendirian di teras. Menang, tapi kampung yang sepi ini sekarang tanggung jawabmu sepenuhnya.')+
    (S.breach>0?'\n\nAda yang jebol malam ini. Lukanya akan jadi pengingat: bahan tidak pernah cukup untuk semua titik.':'\n\nTidak satu pun titik jebol. Catatan juru kunci lama akan kamu tambahi satu halaman.')}
  setScene(img);$('scene').classList.toggle('fajar',fajar);
- render('');$('pilihan').innerHTML='';$('inv').innerHTML='';
+ render('');resetAksi();$('inv').innerHTML='';
  tampilOverlay(`<h2>${judul}</h2><p>${teks.replace(/\n/g,'<br>')}</p>
   <p class="kecil">Titik jebol: ${S.breach} dari 5 · Sekutu: ${sek.length?sek.map(k=>SEKUTU[k].nama).join(', '):'tidak ada'} · Sisa waktu saat serangan: ${S.sisa} menit</p>
   <p class="kecil">Game prototipe 1 babak. Kalau malam ini membuatmu merinding, traktir pembuatnya kopi:<br>
   <a href="https://saweria.co/jferdinand1782" target="_blank" rel="noopener">saweria.co/jferdinand1782</a></p>`,
-  [{label:'Main lagi',fn:()=>{S=stateBaru();sembunyiOverlay();intro()}}]);
+  [{label:'Main lagi',fn:()=>{masukFullscreen();S=stateBaru();sembunyiOverlay();intro()}}]);
 }
 function tampilOverlay(html,btns){$('kartu').innerHTML=html;const k=$('kartu');
  (btns||[]).forEach(b=>k.appendChild(tombol(b.label,0,b.fn,b.kelas)));$('overlay').classList.remove('hidden')}
@@ -331,9 +446,9 @@ function sembunyiOverlay(){$('overlay').classList.add('hidden')}
 
 /* ============ INTRO ============ */
 function intro(){
- S.phase='intro';setScene('assets/teras.jpg');render('');$('pilihan').innerHTML='';
+ S.phase='intro';setScene('assets/teras.jpg');render('');resetAksi();
  const adaSave=!!localStorage.getItem('malam-tumbal-save');
- const btns=[{label:'Mulai jaga — 22.00',fn:()=>{sembunyiOverlay();S.lok='teras';tampilLokasi('Jam 22.00. Enam jam ke fajar. Berpikirlah selama yang kamu mau — jam hanya berjalan saat kamu bertindak.')} ,kelas:'bahaya'}];
+ const btns=[{label:'Mulai jaga — 22.00',fn:()=>{masukFullscreen();sembunyiOverlay();S.lok='teras';tampilLokasi('Jam 22.00. Enam jam ke fajar. Berpikirlah selama yang kamu mau — jam hanya berjalan saat kamu bertindak.')} ,kelas:'bahaya'}];
  if(adaSave)btns.push({label:'Muat simpanan',fn:muat});
  tampilOverlay(`<h1>MALAM TUMBAL</h1>
  <p>Kamu juru kunci baru rumah tua kampung ini. Sebulan terakhir penduduk hilang satu-satu — diambil untuk ritual pesugihan yang hanya sah bila <b>semua</b> penghuni kampung mati sebelum fajar.</p>
