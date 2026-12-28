@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050607">
 <title>Malam Tumbal</title>
-<!-- malam-tumbal-v2-ui-fullscreen -->
+<!-- malam-tumbal-v3-anti-cache-viewport-pendek -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
@@ -31,7 +31,7 @@ html,body{height:100%;height:100dvh;background:#000;color:#e8e2d4;font-family:Ge
 #lokasi{margin-left:auto;font-style:italic;font-size:13.5px;color:#e6dcc2;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
 #tasBtn{pointer-events:auto;font-family:inherit;font-size:15px;color:#ffe9b8;cursor:pointer;padding:4px 11px}
 /* Bar bawah: narasi overlay + tab aksi, gambar tetap penuh di belakang */
-#bottom{position:absolute;left:0;right:0;bottom:0;z-index:7;
+#bottom{position:absolute;left:0;right:0;bottom:0;z-index:7;max-height:40dvh;
  padding:16px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
  background:linear-gradient(transparent,rgba(0,0,0,.78) 38%,rgba(0,0,0,.92))}
 #narasiWrap{cursor:pointer}
@@ -40,7 +40,9 @@ html,body{height:100%;height:100dvh;background:#000;color:#e8e2d4;font-family:Ge
 #narasi b{color:#ffe9b8}
 #lanjutBaca{font-size:11.5px;color:#ffcf87;letter-spacing:1px;margin-top:1px;min-height:14px}
 #barisAksi{display:flex;gap:6px;align-items:stretch;margin-top:2px}
-#tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#tabs{display:flex;gap:6px;flex-wrap:nowrap;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding-bottom:1px}
+#tabs::-webkit-scrollbar{display:none}
+button.tab{flex:0 0 auto}
 button.tab{font-family:inherit;font-size:13.5px;color:#f0e6cc;background:rgba(36,27,15,.82);border:1px solid #6b5732;
  border-radius:20px;padding:7px 13px;cursor:pointer;backdrop-filter:blur(3px)}
 button.tab.aktif{background:#6b4d1c;border-color:#ffcf87;color:#fff3d6}
@@ -98,8 +100,14 @@ button.aksi:disabled{opacity:.38;cursor:default}
  .kartu h1{font-size:32px}
 }
 @media (max-height:430px){
- #narasi{font-size:14.5px;line-height:1.35}
- button.tab{padding:5px 11px;font-size:12.5px}
+ #bottom{padding-top:10px;padding-bottom:calc(6px + env(safe-area-inset-bottom));max-height:36dvh}
+ #narasi{font-size:13.5px;line-height:1.3;-webkit-line-clamp:2}
+ #lanjutBaca{font-size:10.5px;min-height:0;margin-top:0}
+ #barisAksi{margin-top:1px}
+ button.tab{padding:4px 9px;font-size:12px}
+ #aksiUtama button.aksi{font-size:14px;padding:5px 14px}
+ #topbar{padding-top:calc(5px + env(safe-area-inset-top))}
+ #jam{font-size:16px}.pill{padding:2px 9px}
  .kartu h1{font-size:28px}.kartu p{font-size:13.5px;margin:6px 0;line-height:1.4}
  #sheet{max-height:62dvh}
 }
@@ -456,7 +464,14 @@ function intro(){
  <p class="kecil">Setiap aksi dan perjalanan memakan menit — biayanya tertulis di tombol. Di dalam ruangan, jam berhenti: berpikir bebas. Bahan tidak akan cukup untuk semua titik. Simpan hanya bisa di pos ronda / mushola, maksimal 3 kali.</p>`,btns);
 }
 intro();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+ const adaControllerLama=!!navigator.serviceWorker.controller;let sudahReload=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!adaControllerLama||sudahReload)return; /* SW baru ambil alih dari SW lama: muat ulang sekali */
+  sudahReload=true;location.reload();
+ });
+ navigator.serviceWorker.register('sw.js?v=3').then(r=>{r.update().catch(()=>{})}).catch(()=>{});
+}
 window.__game={get state(){return S},tampilLokasi,pergi,ambilBahan,pasang,rekrut,periksaTitik,simpan,muat,mulaiSerangan,langkahSerangan,kekuatan,jarak,biayaPasang,LOKASI,TITIK,BAHAN};
 </script>
 </body>
