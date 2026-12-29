@@ -10,8 +10,20 @@
 html,body{margin:0;height:100%;background:#050607;color:#e8e2d4;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #sceneWrap{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
-#sceneBg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.45);transition:opacity .45s}
-#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 60px rgba(0,0,0,.9)}
+#sceneWrap{touch-action:none;cursor:grab}
+#sceneWrap.panning{cursor:grabbing}
+#stage{position:absolute;left:0;top:50%;will-change:transform}
+#stage.anim{transition:transform .45s ease}
+.panArrow{position:absolute;top:50%;transform:translateY(-50%);z-index:9;width:44px;height:76px;border:1px solid #6b5a33;background:rgba(5,6,7,.55);color:#f2e7c9;font-size:30px;border-radius:8px;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0}
+.panArrow:active{background:rgba(58,47,24,.85)}
+#panLeft{left:6px}#panRight{right:6px}
+#panHint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:8;background:rgba(5,6,7,.7);border:1px solid #55482a;color:#c9b98a;border-radius:16px;padding:4px 14px;font-size:13px;letter-spacing:1px;display:none;white-space:nowrap;pointer-events:none}
+body.portrait .panArrow{display:flex}
+body.portrait #panHint{display:block}
+body.portrait #hudBtns{top:58px;right:8px;flex-direction:row;gap:5px}
+body.portrait .hbtn{padding:6px 8px;font-size:13px;min-height:36px}
+body.portrait #roomName{top:58px;left:8px;font-size:13.5px;padding:5px 8px}
+@media (max-height:500px){#hudBtns{top:58px;right:8px;flex-direction:row;gap:5px}.hbtn{padding:6px 8px;font-size:13px;min-height:36px}#roomName{top:58px;left:8px;font-size:13.5px;padding:5px 8px}#narr{min-height:40px;font-size:15px}}
 #scene{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transition:opacity .45s}
 #scene.fade{opacity:0}
 #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
@@ -77,7 +89,10 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
 </style></head><body>
 <div id="app">
  <div id="sceneWrap">
-  <img id="sceneBg" alt=""><div id="stage"><img id="scene" alt=""></div>
+  <div id="stage"><img id="scene" alt="" draggable="false"></div>
+  <button class="panArrow" id="panLeft" aria-label="Geser pandangan ke kiri">‹</button>
+  <button class="panArrow" id="panRight" aria-label="Geser pandangan ke kanan">›</button>
+  <div id="panHint">‹ geser untuk melihat ruangan ›</div>
   <div id="vignette"></div><div id="flicker"></div>
   <div id="hud"><div id="clock">22.00<small>FAJAR 04.00</small></div>
    <div id="near">DIA MAKIN DEKAT<div id="nearDots"></div></div></div>
@@ -104,7 +119,7 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
  <p class="small">🎧 Pakai headphone. Berisi jumpscare & suara keras mendadak.</p>
  <button class="bigbtn" id="btnStart">Masuk Rumah</button>
  <button class="bigbtn alt" id="btnContinue" style="display:none">Lanjutkan</button>
- <p class="small">Satu babak bukti rombak v8 · ±15–25 menit · 4 ending</p>
+ <p class="small">Satu babak bukti rombak v9 · ±15–25 menit · 4 ending</p>
 </div></div>
 <script>
 'use strict';
@@ -221,14 +236,63 @@ function hotspotsFor(room){const H=[];const F=S.flags;
 function sceneImg(room){const r=ROOMS[room];
  if(S.flags['variant_'+room]&&r.variant)return r.variant;
  return r.img}
+// v9 resep Kak Bukain: landscape stage contain 16:9 di tengah, sisa hitam polos,
+// HUD di viewport penuh. Portrait BUKAN contain kecil: gambar 16:9 yang sama
+// diperbesar 2.5x lebar viewport (jendela crop ~40%), pan drag/swipe + panah tepi,
+// awal di tengah focal, band hitam atas/bawah untuk HUD. Hotspot persen gambar
+// di dalam pan layer (#stage) sehingga sinkron otomatis di kedua orientasi.
+let panX=0,stageW=0,stageH=0,panReset=true,lastPanRoom=null,lastWrapW=0;
+function clampPan(){const w=$('sceneWrap');if(!w)return;
+ if(stageW<=w.clientWidth){panX=(w.clientWidth-stageW)/2;return}
+ panX=Math.max(w.clientWidth-stageW,Math.min(0,panX))}
+function applyPan(){const st=$('stage');if(!st)return;clampPan();
+ st.style.transform='translate('+panX+'px,-50%)';
+ const w=$('sceneWrap'),min=w?Math.min(0,w.clientWidth-stageW):0;
+ const L=$('panLeft'),R=$('panRight');
+ if(L)L.style.opacity=panX>=-2?.25:1;
+ if(R)R.style.opacity=panX<=min+2?.25:1}
 function fitStage(){const w=$('sceneWrap'),st=$('stage');if(!w||!st)return;
- const cw=w.clientWidth,ch=w.clientHeight,ar=1280/720;
- let sw=cw,sh=cw/ar;if(sh>ch){sh=ch;sw=ch*ar}
- st.style.width=sw+'px';st.style.height=sh+'px'}
+ const cw=w.clientWidth,ch=w.clientHeight;if(!cw||!ch)return;
+ const ar=1280/720,portrait=cw<ch;
+ document.body.classList.toggle('portrait',portrait);
+ // fraksi focal tengah jendela lama, dipertahankan saat resize/rotasi
+ const focal=stageW&&lastWrapW?(-panX+lastWrapW/2)/stageW:.5;
+ let sw,sh;
+ if(portrait){sw=cw*2.5;sh=sw/ar;if(sh>ch){sh=ch;sw=sh*ar}}
+ else{sw=cw;sh=cw/ar;if(sh>ch){sh=ch;sw=ch*ar}}
+ stageW=sw;stageH=sh;lastWrapW=cw;
+ st.style.width=sw+'px';st.style.height=sh+'px';
+ if(panReset){panX=(cw-sw)/2;panReset=false}
+ else if(sw<=cw){panX=(cw-sw)/2}
+ else panX=cw/2-focal*sw;
+ applyPan()}
+function panBy(dx){const st=$('stage');st.classList.add('anim');
+ panX+=dx;applyPan();setTimeout(()=>st.classList.remove('anim'),480)}
 window.addEventListener('resize',fitStage);
 window.addEventListener('orientationchange',()=>setTimeout(fitStage,60));
+// drag/swipe pan (portrait); klik hotspot tetap jalan bila gerakan kecil
+(function(){const w=$('sceneWrap');if(!w||!w.addEventListener)return;
+ let down=false,sx=0,sp=0,moved=0;
+ w.addEventListener('pointerdown',e=>{
+  if(e.target.closest&&e.target.closest('.panArrow,#hudBtns,#eventBanner'))return;
+  down=true;sx=e.clientX;sp=panX;moved=0;
+  if(w.setPointerCapture)try{w.setPointerCapture(e.pointerId)}catch(err){}});
+ w.addEventListener('pointermove',e=>{if(!down)return;
+  const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));
+  if(stageW>w.clientWidth){$('stage').classList.remove('anim');
+   panX=sp+dx;applyPan();w.classList.add('panning')}});
+ const end=()=>{down=false;w.classList.remove('panning')};
+ w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
+ // telan klik sesudah drag supaya hotspot tidak terpicu tidak sengaja
+ w.addEventListener('click',e=>{if(moved>12){e.preventDefault();e.stopPropagation();moved=0}},true);
+ const L=$('panLeft'),R=$('panRight');
+ if(L)L.onclick=()=>panBy(w.clientWidth*.55);
+ if(R)R.onclick=()=>panBy(-w.clientWidth*.55);
+})();
+window.__pan={get x(){return panX},get w(){return stageW},get h(){return stageH},
+ set(v){panX=v;applyPan()},fit:fitStage};
 function renderScene(fade=true){const img=$('scene');
- const set=()=>{img.src=sceneImg(S.room);$('sceneBg').src=sceneImg(S.room);img.classList.remove('fade');fitStage();
+ const set=()=>{img.src=sceneImg(S.room);img.classList.remove('fade');if(S.room!==lastPanRoom){panReset=true;lastPanRoom=S.room}fitStage();
   $('roomName').textContent=ROOMS[S.room].name;
   document.querySelectorAll('.hot').forEach(e=>e.remove());
   hotspotsFor(S.room).forEach(h=>{const b=document.createElement('button');b.className='hot';
