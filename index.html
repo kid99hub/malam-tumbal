@@ -10,7 +10,9 @@
 html,body{margin:0;height:100%;background:#050607;color:#e8e2d4;font-family:Georgia,'Times New Roman',serif;overflow:hidden}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #sceneWrap{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
-#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s}
+#sceneBg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(28px) brightness(.45);transition:opacity .45s}
+#stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 60px rgba(0,0,0,.9)}
+#scene{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transition:opacity .45s}
 #scene.fade{opacity:0}
 #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
 #flicker{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
@@ -75,7 +77,7 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
 </style></head><body>
 <div id="app">
  <div id="sceneWrap">
-  <img id="scene" alt="">
+  <img id="sceneBg" alt=""><div id="stage"><img id="scene" alt=""></div>
   <div id="vignette"></div><div id="flicker"></div>
   <div id="hud"><div id="clock">22.00<small>FAJAR 04.00</small></div>
    <div id="near">DIA MAKIN DEKAT<div id="nearDots"></div></div></div>
@@ -102,7 +104,7 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
  <p class="small">🎧 Pakai headphone. Berisi jumpscare & suara keras mendadak.</p>
  <button class="bigbtn" id="btnStart">Masuk Rumah</button>
  <button class="bigbtn alt" id="btnContinue" style="display:none">Lanjutkan</button>
- <p class="small">Satu babak bukti rombak v7 · ±15–25 menit · 4 ending</p>
+ <p class="small">Satu babak bukti rombak v8 · ±15–25 menit · 4 ending</p>
 </div></div>
 <script>
 'use strict';
@@ -178,55 +180,61 @@ function flicker(n){const f=$('flicker');let i=0;const iv=setInterval(()=>{f.sty
 function hotspotsFor(room){const H=[];const F=S.flags;
  const add=(id,x,y,label,cond)=>{if(cond!==false)H.push({id,x,y,label})};
  if(room==='teras'){
-  add('keset',38,72,'Keset pintu',!has('kunci')&&!F.entered);
-  add('pintuDepan',34,45,F.entered?'Pintu depan':'Pintu depan terkunci');
-  add('pagarPoint',82,52,'Pagar bambu',F.entered);
-  add('sumurSuara',68,78,'Dengar dari halaman',F.entered&&!F.heardYard);
+  add('keset',26,68,'Keset pintu',!has('kunci')&&!F.entered);
+  add('pintuDepan',25,38,F.entered?'Pintu depan':'Pintu depan terkunci');
+  add('pagarPoint',79,40,'Pagar bambu',F.entered);
+  add('sumurSuara',68,80,'Dengar dari halaman',F.entered&&!F.heardYard);
  }
  if(room==='tamu'){
-  add('catatan',52,62,'Catatan di meja',!has('catatan'));
-  add('foto',47,30,'Foto keluarga',!has('foto'));
-  add('kalender',86,42,'Kalender dinding');
-  add('taliLonceng',24,38,'Tali lonceng pintu',!F.bellTested);
+  add('catatan',49,72,'Catatan di meja',!has('catatan'));
+  add('foto',60,32,'Foto keluarga',!has('foto'));
+  add('kalender',94,48,'Kalender dinding');
+  add('taliLonceng',85,40,'Tali lonceng pintu',!F.bellTested);
  }
  if(room==='dapur'){
-  add('nampan',46,58,'Nampan sesaji',!F.sesajiDone);
-  add('jendelaPoint',18,34,'Jendela dapur',F.entered);
-  add('keran',70,48,'Keran air',!F.washedCup);
+  add('nampan',33,68,'Nampan sesaji',!F.sesajiDone);
+  add('jendelaPoint',15,38,'Jendela dapur',F.entered);
+  add('keran',81,50,'Keran air',!F.washedCup);
  }
  if(room==='kamar'){
-  add('lemari',84,46,'Lemari pakaian',!has('cermin'));
-  add('laci',66,52,'Laci meja rias',!has('jamu'));
-  add('gentengPoint',50,16,'Plafon genteng',F.entered);
-  add('cerminMeja',68,38,'Cermin meja rias',!F.mirrorSeen);
+  add('lemari',90,50,'Lemari pakaian',!has('cermin'));
+  add('laci',76,60,'Laci meja rias',!has('jamu'));
+  add('gentengPoint',62,7,'Plafon genteng',F.entered);
+  add('cerminMeja',72,40,'Cermin meja rias',!F.mirrorSeen);
  }
  if(room==='belakang'){
-  add('pintuPoint',30,44,'Pintu belakang',F.entered);
-  add('sumurPoint',72,66,'Sumur tua',F.entered);
-  add('kardus',58,60,'Kardus bertumpuk',!has('minyak'));
+  add('pintuPoint',47,38,'Pintu belakang',F.entered);
+  add('sumurPoint',80,74,'Sumur tua',F.entered);
+  add('kardus',47,68,'Kardus bertumpuk',!has('minyak'));
  }
  if(room==='mushola'){
-  add('jamMushola',76,36,'Jam dinding mushola',!F.jamSeen);
-  add('sajadah',42,66,'Sajadah tergelar');
+  add('jamMushola',61,21,'Jam dinding mushola',!F.jamSeen);
+  add('sajadah',42,72,'Sajadah tergelar');
  }
  if(room==='pos'){
-  add('bangku',46,62,'Bawah bangku pos',!has('kentongan'));
-  add('darman',30,44,'Pak Darman',S.allies.darman!=='inside'&&S.allies.darman!=='dead');
+  add('bangku',53,43,'Bawah bangku pos',!has('kentongan'));
+  add('darman',35,57,'Pak Darman',S.allies.darman!=='inside'&&S.allies.darman!=='dead');
  }
  // Sekutu yang bisa ditemui
- if(room==='belakang'&&S.allies.lastri==='none')add('lastri',16,50,'Sosok di jalan setapak');
+ if(room==='belakang'&&S.allies.lastri==='none')add('lastri',84,48,'Sosok di jalan setapak');
  return H}
 function sceneImg(room){const r=ROOMS[room];
  if(S.flags['variant_'+room]&&r.variant)return r.variant;
  return r.img}
+function fitStage(){const w=$('sceneWrap'),st=$('stage');if(!w||!st)return;
+ const cw=w.clientWidth,ch=w.clientHeight,ar=1280/720;
+ let sw=cw,sh=cw/ar;if(sh>ch){sh=ch;sw=ch*ar}
+ st.style.width=sw+'px';st.style.height=sh+'px'}
+window.addEventListener('resize',fitStage);
+window.addEventListener('orientationchange',()=>setTimeout(fitStage,60));
 function renderScene(fade=true){const img=$('scene');
- const set=()=>{img.src=sceneImg(S.room);img.classList.remove('fade');
+ const set=()=>{img.src=sceneImg(S.room);$('sceneBg').src=sceneImg(S.room);img.classList.remove('fade');fitStage();
   $('roomName').textContent=ROOMS[S.room].name;
   document.querySelectorAll('.hot').forEach(e=>e.remove());
   hotspotsFor(S.room).forEach(h=>{const b=document.createElement('button');b.className='hot';
    b.style.left=h.x+'%';b.style.top=h.y+'%';b.setAttribute('aria-label',h.label);
    b.innerHTML='<span class="lab">'+h.label+'</span>';
-   b.onclick=()=>hotspot(h.id);$('sceneWrap').appendChild(b)});renderHud()};
+   b.onclick=()=>hotspot(h.id);$('stage').appendChild(b)});renderHud()};
  if(fade){img.classList.add('fade');setTimeout(set,220)}else set()}
 function go(room,cost){if(room===S.room){closeCard();return}
  if(!S.flags.entered&&room!=='teras'){narr('Pintunya masih terkunci. Kunci cadangan kata surat itu ada di bawah keset.');return}
