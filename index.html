@@ -69,8 +69,9 @@ body.nodots .hot::after{background:transparent}
 .verb.danger{border-color:#8a3324}
 input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:rgba(20,16,8,.95);border:1px solid #d8b45a;color:#f7edd2;padding:10px 20px;border-radius:24px;font-size:16px;z-index:40;display:none}
-#jumpscare{position:fixed;inset:0;z-index:60;display:none;background:#000}
-#jumpscare img{width:100%;height:100%;object-fit:cover}
+#jumpscare,#approach{position:fixed;inset:0;z-index:60;display:none;background:#000}
+#approach{z-index:55}
+#jumpscare img,#approach img{width:100%;height:100%;object-fit:cover}
 #menu{position:fixed;inset:0;z-index:50;background:#050607;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
 #menu img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42}
 #menu .inner{position:relative;max-width:620px}
@@ -111,7 +112,8 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
 </div>
 <div class="modal" id="modal"><div class="card" id="card"></div></div>
 <div id="toast"></div>
-<div id="jumpscare"><img src="assets/wajah-tumbal.jpg" alt=""></div>
+<div id="approach"><img id="approachImg" alt=""></div>
+<div id="jumpscare"><img src="assets/wajah-tumbal-v11.jpg" alt=""></div>
 <div id="menu"><img class="bg" src="assets/teras.jpg" alt=""><div class="inner">
  <h1>MALAM TUMBAL</h1><h3>DIA SUDAH DI DALAM</h3>
  <p>Kamu juru kunci baru rumah tua ini. Penduduk kampung hilang satu-satu untuk ritual pesugihan — dan ritual itu hanya sah bila penghuni terakhir mati sebelum fajar. Itu kamu.</p>
@@ -119,24 +121,24 @@ input[type=range]{width:100%;height:44px;accent-color:#d8b45a}
  <p class="small">🎧 Pakai headphone. Berisi jumpscare & suara keras mendadak.</p>
  <button class="bigbtn" id="btnStart">Masuk Rumah</button>
  <button class="bigbtn alt" id="btnContinue" style="display:none">Lanjutkan</button>
- <p class="small">Satu babak bukti rombak v10 · ±15–25 menit · 4 ending</p>
+ <p class="small">Satu babak bukti rombak v11 · ±15–25 menit · 4 ending</p>
 </div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const ROOMS={
  teras:{name:'Teras Rumah',img:'assets/teras.jpg',bed:'bed-teras'},
- tamu:{name:'Ruang Tamu',img:'assets/ruang-tamu.jpg',bed:'bed-tamu',variant:'assets/varian-tamu.jpg'},
- dapur:{name:'Dapur',img:'assets/dapur.jpg',bed:'bed-dapur',variant:'assets/varian-dapur.jpg'},
- kamar:{name:'Kamar Juru Kunci',img:'assets/kamar.jpg',bed:'bed-kamar',variant:'assets/varian-kamar.jpg'},
+ tamu:{name:'Ruang Tamu',img:'assets/ruang-tamu.jpg',bed:'bed-tamu',variant:'assets/varian-tamu-v11.jpg'},
+ dapur:{name:'Dapur',img:'assets/dapur.jpg',bed:'bed-dapur',variant:'assets/varian-dapur-v11.jpg'},
+ kamar:{name:'Kamar Juru Kunci',img:'assets/kamar.jpg',bed:'bed-kamar',variant:'assets/varian-kamar-v11.jpg'},
  belakang:{name:'Halaman Belakang',img:'assets/belakang.jpg',bed:'bed-belakang'},
  mushola:{name:'Mushola Kampung',img:'assets/mushola.jpg',bed:'bed-mushola'},
  pos:{name:'Pos Ronda',img:'assets/pos-ronda.jpg',bed:'bed-pos'}};
-const POINTS={pintu:{name:'Pintu belakang',room:'belakang',img:'assets/serang-pintu.jpg',close:'assets/closeup/pintu.jpg'},
- jendela:{name:'Jendela dapur',room:'dapur',img:'assets/serang-jendela.jpg',close:'assets/closeup/jendela.jpg'},
- sumur:{name:'Sumur tua',room:'belakang',img:'assets/serang-sumur.jpg',close:'assets/closeup/sumur.jpg'},
- genteng:{name:'Genteng bocor kamar',room:'kamar',img:'assets/serang-genteng.jpg',close:'assets/closeup/genteng.jpg'},
- pagar:{name:'Pagar bambu',room:'teras',img:'assets/serang-pagar.jpg',close:'assets/closeup/pagar.jpg'}};
+const POINTS={pintu:{name:'Pintu belakang',room:'belakang',img:'assets/serang-pintu-v11.jpg',close:'assets/closeup/pintu.jpg'},
+ jendela:{name:'Jendela dapur',room:'dapur',img:'assets/serang-jendela-v11.jpg',close:'assets/closeup/jendela.jpg'},
+ sumur:{name:'Sumur tua',room:'belakang',img:'assets/serang-sumur-v11.jpg',close:'assets/closeup/sumur.jpg'},
+ genteng:{name:'Genteng bocor kamar',room:'kamar',img:'assets/serang-genteng-v11.jpg',close:'assets/closeup/genteng.jpg'},
+ pagar:{name:'Pagar bambu',room:'teras',img:'assets/serang-pagar-v11.jpg',close:'assets/closeup/pagar.jpg'}};
 const ITEMS={kunci:{name:'🗝 Kunci rumah',desc:'Kunci kuningan, masih hangat. Padahal baru kamu ambil dari bawah keset dingin.'},
  garam:{name:'🧂 Garam kasar',desc:'Garam kasar dari bawah nampan sesaji. Dia tidak bisa melintasi garis garam yang utuh.'},
  kunciLaci:{name:'🗝 Kunci laci',desc:'Kunci kecil dari bawah nampan sesaji.'},
@@ -172,8 +174,18 @@ function renderHud(){$('clock').innerHTML=fmt(S.clock)+'<small>FAJAR 04.00</smal
  let d='';for(let i=0;i<10;i++)d+='<span class="'+(i<S.aggr?'on':'')+'">●</span>';$('nearDots').innerHTML=d}
 function spend(min,why){S.clock+=min;renderHud();
  if(S.clock>=28*60&&!attacking){startAttack()} }
-function aggr(n,why){S.aggr=Math.max(0,Math.min(10,S.aggr+n));renderHud();
- if(why)sub(why);if(S.aggr>=10&&!attacking){narr('Dia sudah terlalu dekat. Terlalu banyak yang kamu abaikan, terlalu banyak suara yang kamu buat.');startAttack()}}
+const APPROACH=[null,'assets/mendekat-1-v11.jpg','assets/mendekat-1-v11.jpg','assets/mendekat-2-v11.jpg','assets/mendekat-2-v11.jpg','assets/mendekat-3-v11.jpg','assets/mendekat-3-v11.jpg','assets/mendekat-3-v11.jpg','assets/mendekat-4-v11.jpg','assets/mendekat-4-v11.jpg','assets/wajah-tumbal-v11.jpg'];
+let approachTimer=null;
+function approachFlash(){if(!S.flags.entered||attacking)return;
+ const a=$('approach');$('approachImg').src=APPROACH[Math.min(10,S.aggr)]||APPROACH[1];
+ a.style.display='block';flicker(3);sfx(S.aggr>=6?'makhluk-dekat':'makhluk-jauh',.7);
+ clearTimeout(approachTimer);approachTimer=setTimeout(()=>{a.style.display='none'},950)}
+function aggr(n,why){const before=S.aggr;S.aggr=Math.max(0,Math.min(10,S.aggr+n));renderHud();
+ if(why)sub(why);
+ if(n>0&&S.aggr>before){ // dia mendekat: visual WAJIB berubah bertahap, bukan foto lama
+  if(S.aggr>=3)Object.keys(ROOMS).forEach(r=>{if(ROOMS[r].variant)S.flags['variant_'+r]=true});
+  approachFlash();renderScene(false)}
+ if(S.aggr>=10&&!attacking){narr('Dia sudah terlalu dekat. Terlalu banyak yang kamu abaikan, terlalu banyak suara yang kamu buat.');startAttack()}}
 
 // ---------- Kartu / modal ----------
 function showCard(o){modalOpen=true;const c=$('card');
@@ -464,7 +476,7 @@ function pointCard(p){const P=POINTS[p];const def=S.defenses[p];
    else narr('Tidak ada jejak baru di '+P.name.toLowerCase()+'. Mungkin bukan titik ini. Mungkin dia ingin kamu berpikir begitu.');
    closeCard()}});
  verbs.push({t:'Tutup',fn:closeCard});
- showCard({title:P.name,img:P.close,
+ showCard({title:P.name,img:(threatHint||S.aggr>=4)?P.img:P.close,
   text:(def?'Pertahanan terpasang di sini: <b>'+ITEMS[def].name+'</b>. Dia enggan menyentuhnya — untuk sementara.':
    'Titik lemah rumah ini. Bahanmu tidak cukup untuk semua titik. Memasang pertahanan memakan 30 menit dan bersuara — dia akan tahu.'),
   verbs})}
@@ -490,8 +502,10 @@ function fireEvent(){if(modalOpen||attacking||eventPending||!S.flags.entered)ret
  const ev=EVENTS[S.eventN%EVENTS.length];S.eventN++;
  if(ev.flicker)flicker(6);sfx(ev.s,.8);sub(ev.sub);
  // varian foto ruangan yang baru ditinggalkan
+ if(ROOMS[S.room].variant)S.flags['variant_'+S.room]=true;
  const others=Object.keys(ROOMS).filter(r=>ROOMS[r].variant&&r!==S.room);
- if(others.length&&Math.random()<.6){const r=others[Math.floor(Math.random()*others.length)];S.flags['variant_'+r]=true}
+ if(others.length){const r=others[Math.floor(Math.random()*others.length)];S.flags['variant_'+r]=true}
+ renderScene(false)
  eventPending=ev;$('eventText').textContent=ev.t;$('eventBanner').style.display='block';
  eventPending._timer=setTimeout(()=>resolveEvent(false),25000)}
 function resolveEvent(checked){if(!eventPending)return;const ev=eventPending;eventPending=null;
@@ -517,7 +531,7 @@ function voiceTest(){S.chapter=4;S.flags.voiceTestDone=true;
  S.flags._realAlly=realAlly;S.flags._realDoor=realDoor;
  sfx('ketukan');sub('ketukan di pintu depan dan belakang, bersamaan');
  narr('Jam 01.00. Ketukan di <b>dua pintu bersamaan</b> — depan dan belakang. Dua suara yang kamu kenal, memanggil masuk. Satu asli. Satu dia. Suara identik. Buktikan secara fisik.');
- showCard({title:'Dua pintu, dua suara',img:'assets/closeup/pintu.jpg',
+ showCard({title:'Dua pintu, dua suara',img:'assets/mendekat-2-v11.jpg',
   text:'<i>"Nduk, ini Mak Lastri. Bukakan, dingin di luar."</i> — dari pintu depan.<br><i>"Nduk, ini Pak Darman. Cepat, dia di belakang saya."</i> — dari pintu belakang.<br><br>Suara tidak membuktikan apa-apa. Minta bukti yang bergerak.',
   verbs:[
    {t:'Minta pintu depan menarik tali lonceng',fn:()=>testDoor('depan',realDoor,realAlly,names)},
@@ -534,7 +548,7 @@ function testDoor(door,realDoor,realAlly,names){
   narr('Tidak ada tali yang bergerak. Hanya suara, meniru bunyi lonceng dengan mulut: <i>"ting... ting..."</i> lalu tawa pelan. Itu dia. Dan dia tahu kamu tahu.')}
  closeCard();setTimeout(()=>chooseDoor(realDoor,realAlly,names,true),800)}
 function chooseDoor(realDoor,realAlly,names,knows){
- showCard({title:'Buka tepat satu pintu',img:'assets/closeup/pintu.jpg',
+ showCard({title:'Buka tepat satu pintu',img:'assets/serang-pintu-v11.jpg',
   text:'Rantai pintu di tanganmu. Pilihan ini fisik dan tidak bisa ditarik kembali. Seret rantai pintu yang kamu pilih.',
   verbs:[],extra:c=>{
    [['depan','🚪 Seret rantai pintu DEPAN'],['belakang','🚪 Seret rantai pintu BELAKANG']].forEach(([door,label])=>{
@@ -592,7 +606,7 @@ function breach(p,idx,how){closeCard();S.breaches++;S.health--;
   setTimeout(()=>attackPoint(idx+1),1200)})}
 function finalChoice(){S.clock=28*60;renderHud();flicker(6);sfx('makhluk-dekat',.8);
  narr('Langit mulai terang di celah genteng. Dia tahu waktunya habis. Satu suara terakhir dari dalam rumah — suaramu sendiri: <i>"Bukakan. Aku mau keluar."</i>');
- showCard({title:'Pilihan terakhir',img:'assets/ruang-tamu.jpg',
+ showCard({title:'Pilihan terakhir',img:'assets/mendekat-4-v11.jpg',
   text:'Dia di dalam, atau sebagian darinya. Fajar di luar pintu. Ini bukan menu — ini tanganmu. Seret rantai pintu untuk keluar menyambut fajar, atau bakar sesaji terakhir untuk mengurungnya di rumah ini.',
   verbs:[],extra:c=>{
    const mk=(label,fn)=>{const r=document.createElement('input');r.type='range';r.min=0;r.max=100;r.value=0;r.setAttribute('aria-label',label);
@@ -605,11 +619,11 @@ function ending(kind){attacking=false;try{localStorage.removeItem('malam-tumbal-
  const alliesAlive=['lastri','darman'].filter(a=>['inside','recruited'].includes(S.allies[a])).length;
  const E={utuh:{t:'🌅 ENDING: FAJAR UTUH',img:'assets/teras.jpg',
    x:'Fajar. Kamu keluar rumah dengan kaki gemetar, sekutumu di sampingmu. Di belakang, rumah itu sunyi untuk pertama kalinya. Ritual pesugihan gagal karena penghuni terakhirnya hidup. Kampung ini bisa bernapas lagi. Tapi di cermin pos ronda, pantulanmu tersenyum sepersekian detik lebih lama darimu.'},
-  berdarah:{t:'🩸 ENDING: FAJAR BERDARAH',img:'assets/serang-pagar.jpg',
+  berdarah:{t:'🩸 ENDING: FAJAR BERDARAH',img:'assets/serang-pagar-v11.jpg',
    x:'Fajar datang, tapi harganya mahal. Kamu selamat — tidak semua orang selamat bersamamu. Rumah itu masih berdiri, dan di dalamnya sesuatu masih menunggu juru kunci berikutnya. Kamu tidak akan pernah menjawab panggilan nama di malam hari lagi.'},
-  ikut:{t:'👁 ENDING: DIA IKUT PULANG',img:'assets/varian-tamu.jpg',
+  ikut:{t:'👁 ENDING: DIA IKUT PULANG',img:'assets/varian-tamu-v11.jpg',
    x:'Kamu keluar menyambut fajar. Kamu merasa menang. Sampai di jalan, suaramu sendiri berbisik dari belakang telingamu: <i>"Terima kasih sudah membukakan."</i> Kamu membuka pintu yang salah malam itu. Dia tidak perlu rumah lagi. Dia punya kamu.'},
-  tumbal:{t:'💀 ENDING: TUMBAL TERAKHIR',img:'assets/wajah-tumbal.jpg',
+  tumbal:{t:'💀 ENDING: TUMBAL TERAKHIR',img:'assets/wajah-tumbal-v11.jpg',
    x:'Ritual itu sah sebelum fajar. Kampung ini akan kaya — dan kosong. Di foto keluarga ruang tamu, ada wajah baru di barisan belakang. Wajahmu. Berikutnya juru kunci.'}}[kind];
  showCard({title:E.t,img:E.img,text:E.x+'<br><br><span class="small">Sekutu selamat: '+alliesAlive+'/2 · Titik jebol: '+S.breaches+' · Dia makin dekat mencapai '+S.aggr+'/10 · Petunjuk tercatat: '+S.clues.length+'</span>'+
   '<br><br>Kalau malam ini berkesan, dukungan sukarela: <a href="https://saweria.co/jferdinand1782" target="_blank" rel="noopener" style="color:#d8b45a">saweria.co/jferdinand1782</a>',
@@ -627,6 +641,7 @@ $('btnContinue').onclick=()=>{loadGame();startGame(false)};
 if(localStorage.getItem('malam-tumbal-v7'))$('btnContinue').style.display='inline-block';
 renderHud();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__MT={get S(){return S},hotspot,go,startAttack,voiceTest,ending,fireEvent,resolveEvent,pointCard};
+if(typeof Image!=='undefined')APPROACH.slice(1).forEach(u=>{const i=new Image();i.src=u});
+window.__MT={get S(){return S},hotspot,go,startAttack,voiceTest,ending,fireEvent,resolveEvent,pointCard,aggr,approachFlash,APPROACH};
 </script>
 </body></html>
